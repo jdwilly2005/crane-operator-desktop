@@ -1,9 +1,9 @@
 # Crane Operator (Desktop): Spec
 
-Draft 1. Option A: a port of the Crane Operator web app to a Tkinter desktop app, plus two new features (save / open game files, export results to Excel). The rules, equations and load chart are carried over unchanged from the web spec.
+Draft 1. Option A: a port of the Crane Operator web app to a Tkinter desktop app, plus two new features (save / open game files, export results to CSV). The rules, equations and load chart are carried over unchanged from the web spec.
 
 ## Overview
-Crane Operator is a Python desktop app (`python app.py`). A Tkinter canvas shows a side view of a tower crane, a building under construction and a staging area. The player moves the trolley and hook with the keyboard, picks up loads and sets each on its target before time runs out. Every frame the app compares the load to the load chart at the current radius, using the next larger radius rule: it warns at 90% and tips the crane above 100%. A step-line plot of the load chart, live readouts and a job list sit beside the scene. The game is scored with a time bonus and penalties and ends with a score breakdown. The port includes the web app's Levels and safe-reach overlay. New in the desktop version: saving and opening a game as a file, and exporting results to Excel.
+Crane Operator is a Python desktop app (`python app.py`). A Tkinter canvas shows a side view of a tower crane, a building under construction and a staging area. The player moves the trolley and hook with the keyboard, picks up loads and sets each on its target before time runs out. Every frame the app compares the load to the load chart at the current radius, using the next larger radius rule: it warns at 90% and tips the crane above 100%. A step-line plot of the load chart, live readouts and a job list sit beside the scene. The game is scored with a time bonus and penalties and ends with a score breakdown. The port includes the web app's Levels and safe-reach overlay. New in the desktop version: saving and opening a game as a file, and exporting results to a CSV file.
 
 ## 1. Purpose
 A side-view tower crane game. The player runs the crane with the keyboard, picks up loads from a staging area, and sets them on target spots on a building under construction before time runs out, without overloading and tipping the crane. For construction students learning how a load chart limits what a crane can lift at a given radius.
@@ -21,7 +21,7 @@ Decisions: the trolley moves in and out along a fixed jib (no jib swing), so rad
 | Time limit | s | 60 to 600 | 180 | Drop-down on the title card (choosing a level sets that level's time) |
 | Level | none | 1 to 3 | 1 | Drop-down on the title card |
 | Save game / Open game | none | n/a | n/a | File menu (Save game..., Open game...), Ctrl+S / Ctrl+O |
-| Export results | none | n/a | n/a | File menu (Export results to Excel...), also a button on the end screen |
+| Export results | none | n/a | n/a | File menu (Export results to CSV...), also a button on the end screen |
 | Set trolley radius (testing aid) | ft | 20 to 150 | 50 | Entry box in the details panel |
 
 Speeds: trolley 10 ft/s, hook 15 ft/s. A full trolley sweep from 20 to 150 ft takes 13 s.
@@ -129,7 +129,7 @@ The trolley can travel from 20 to 150 ft, so `r` is never above 150 ft or below 
 **Details panel (closed by default).** A "Show details" toggle opens a table with the exact radius (ft), the table radius used (ft), capacity (lb), load (lb) and utilization (%) to 2 decimals, the green and safe reach (ft), the last fall height (ft) and fall time (s), and the "Set trolley radius (ft)" box (a testing aid).
 
 ## 5. Look and feel
-**Platform widgets.** Standard Tkinter (`tkinter` and `ttk`). A menu bar with File (Save game, Open game, Export results to Excel, Quit). Window opens at about 1200 x 760 px and can be resized; minimum size about 900 x 600 px.
+**Platform widgets.** Standard Tkinter (`tkinter` and `ttk`). A menu bar with File (Save game, Open game, Export results to CSV, Quit). Window opens at about 1200 x 760 px and can be resized; minimum size about 900 x 600 px.
 
 **Layout.** A top bar with level, time left, score, and the Pause and Restart buttons. The side view fills the left two thirds. The right column stacks, from top: live readouts, the load chart plot, the job list, and the details panel.
 
@@ -175,7 +175,7 @@ A load released off target with its bottom 40 ft above the ground: `t = sqrt(2 x
 
 ### F. New feature checks
 - F1, save / open round trip: save a game partway through, open it, and every saved value (level, time left, radius, hook height, load states, score) is the same as before saving.
-- F2, export matches the screen: export results from a finished game, reopen the `.xlsx` with `openpyxl`, and the final score, loads placed, warnings and off-target counts equal the end screen.
+- F2, export matches the screen: export results from a finished game, read the `.csv` back with the `csv` module, and the final score, loads placed, warnings and off-target counts equal the end screen.
 
 ## 7. Out of scope
 - Real crane engineering: wind, ground bearing, counterweights, structural checks. The load chart is an example, not from a real crane.
@@ -191,7 +191,7 @@ A load released off target with its bottom 40 ft above the ground: `t = sqrt(2 x
 - Python 3.9 or newer, run with `python app.py`.
 - Interface: `tkinter` and `tkinter.ttk` (standard library). Drawing on `tkinter.Canvas`.
 - Saving and opening: `json` (standard library).
-- Excel export: `openpyxl` (the only extra package), installed with `pip install -r requirements.txt`.
+- CSV export: `csv` (standard library). No extra packages are needed, so there is nothing to install.
 - Tested on macOS. Needs a Python build with a working Tk (python.org installers include one; the macOS system Python ships an old Tk 8.5).
 - No network access and no sign-in.
 
@@ -210,19 +210,19 @@ Floors are every 20 ft (Levels 1 and 3) or every 10 ft (Level 2).
 
 ### New in the desktop version (the two added features)
 - **Feature A: Save and open game files.** File > Save game writes the current game to a `.json` file: level, time limit and time left, trolley radius, hook height, which load is on the hook, each load's position, state, warning flag and drop count, and the scores of levels already won. File > Open game reads it back and resumes paused. A file that is not a valid game file is rejected with a message and the current game is kept.
-- **Feature B: Export results to Excel.** File > Export results to Excel (or the end-screen button) writes an `.xlsx` file with a "Summary" sheet (level, outcome, time limit, time left, loads placed, warnings, off-target releases, final score, total across levels won) and a "Loads" sheet (one row per load: name, weight in lb, target radius and height in ft, status, warned, drops). Column headings carry units.
+- **Feature B: Export results to CSV.** File > Export results to CSV (or the end-screen button) writes a `.csv` file with one row per load and a header row. Columns: level, outcome (win, tipped or time up), time limit (s), time left (s), load name, weight (lb), target radius (ft), target height (ft), status, warned (yes/no), off-target releases, and the game-level totals repeated on each row (loads placed, warnings, off-target releases, final score in points). The file opens directly in Excel, Numbers or pandas. Column headings carry units.
 
 ## Build stages
 Build one stage at a time, run the validation cases, and commit before the next. Build only the stage asked for.
 
 | # | Stage | What gets built | What to check when it's done |
 |---|---|---|---|
-| 1 | First working version | `app.py` with the window, canvas scene, trolley and hook motion, loads, load chart rules, utilization, warning, tip-over, timer, falling loads, score, end screen, restart, job list, readouts, load chart plot and details panel (Level 1 only). `requirements.txt` and `README.md`. | App opens and plays a full Level 1 game. Trolley goes 20 to 150 ft in 13 s. |
+| 1 | First working version | `app.py` with the window, canvas scene, trolley and hook motion, loads, load chart rules, utilization, warning, tip-over, timer, falling loads, score, end screen, restart, job list, readouts, load chart plot and details panel (Level 1 only). `README.md` (no `requirements.txt`: only the standard library is used). | App opens and plays a full Level 1 game. Trolley goes 20 to 150 ft in 13 s. |
 | 2 | Validation | `validate.py` runs Sections 6 A to E, fills in the Validation results table, user confirms one case in the app. | All rows pass. Commit as the validated version. |
 | 3 | Levels | Level data, level drop-down, Next level, total across levels. | Level 2 and 3 targets reachable; scores match the formula. |
 | 4 | Safe-reach overlay | Jib shading, label, chart marker, details rows. | Reach values match the hand check. |
 | 5 | Feature A | Save and open game files. | Test F1 passes. |
-| 6 | Feature B | Export results to Excel. | Test F2 passes. |
+| 6 | Feature B | Export results to CSV. | Test F2 passes. |
 
 After every stage, rerun `validate.py` and report any change.
 

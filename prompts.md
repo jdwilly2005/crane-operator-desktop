@@ -13,3 +13,10 @@
 **Agent did:** Created the folder and git repo, wrote `AGENTS.md`, this log, and a first-draft `spec.md` ported from the web spec (seven sections plus Platform, the two ported web features, and the two new features, with a validation table still to fill in).
 
 **Worked / user changed:** (to be filled in after the user reads the draft)
+
+## 3. 2026-11-30
+**Prompt:** "actually, let's just do csv instead of excel if thats ok"
+
+**Agent did:** Changed Feature B from an Excel export to a CSV export in `spec.md` (overview, inputs, outputs, menu, test F2, platform, features, build stages). CSV uses the standard library, so `openpyxl` and `requirements.txt` are no longer needed.
+
+**Worked / user changed:** (to be filled in after the user reads the revised spec)
