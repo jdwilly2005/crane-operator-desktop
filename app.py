@@ -273,7 +273,7 @@ OK_BG, WARN_BG, BAD_BG = "#dff3e4", "#fdecc8", "#fbdcdc"
 CLS_FG = {"ok": OK, "warn": WARN, "bad": BAD}
 CLS_BG = {"ok": OK_BG, "warn": WARN_BG, "bad": BAD_BG}
 LOAD_STATUS = {"waiting": "Waiting", "hooked": "On hook", "placed": "Placed",
-               "falling": "Falling", "ground": "Dropped (pick up again)"}
+               "falling": "Falling", "ground": "Dropped"}
 KEYMAP = {"Left": "in", "a": "in", "A": "in", "Right": "out", "d": "out", "D": "out",
           "Up": "up", "w": "up", "W": "up", "Down": "down", "s": "down", "S": "down"}
 FONT = ("Helvetica", 12)
@@ -365,8 +365,8 @@ class App:
         style.configure("Treeview.Heading", font=("Helvetica", 11, "bold"))
         cols = ("n", "load", "w", "t", "s")
         self.tree = ttk.Treeview(jl, columns=cols, show="headings", height=5, selectmode="none", takefocus=0)
-        for c, t, wdt, anc in (("n", "#", 28, "center"), ("load", "Load", 110, "w"), ("w", "Weight (lb)", 82, "e"),
-                               ("t", "Target (ft out, ft high)", 100, "center"), ("s", "Status", 90, "w")):
+        for c, t, wdt, anc in (("n", "#", 26, "center"), ("load", "Load", 130, "w"), ("w", "Weight (lb)", 90, "e"),
+                               ("t", "Target (out, high ft)", 130, "center"), ("s", "Status", 70, "w")):
             self.tree.heading(c, text=t)
             self.tree.column(c, width=wdt, anchor=anc, stretch=True)
         self.tree.pack(fill="x")

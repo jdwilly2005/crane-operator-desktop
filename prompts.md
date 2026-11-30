@@ -34,3 +34,10 @@
 **Agent did:** Held off on stage 2 and explained how to install Python from python.org (which includes Tk 8.6), check the Tk version, and run `app.py`.
 
 **Worked / user changed:** (to be filled in after the user tests the app)
+
+## 6. 2026-11-30
+**Prompt:** "looks good, it's running" (with a screenshot of the app, paused, at 2:57)
+
+**Agent did:** Looked at the screenshot and found two cut-off texts in the job list ("Concrete bucke" and the "Target (ft out, ft high)" heading). Widened the job list columns and shortened the "Dropped (pick up again)" status to "Dropped".
+
+**Worked / user changed:** The app opens and the scene, readouts, load chart and job list show correctly. The user has not yet played a full game or checked the beam at 74 ft.
