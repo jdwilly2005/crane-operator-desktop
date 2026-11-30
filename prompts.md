@@ -1,0 +1,15 @@
+# Prompt log
+
+## 1. 2026-11-30
+**Prompt:** "I need some help with this assignment for my coding class. I've included the instructions as a PDF, as well as the crane operator assignment from the web app assignment that we can potentially port as a desktop app." (with the desktop app homework PDF, and the web app's AGENTS.md, index.html, prompts.md and spec.md attached)
+
+**Agent did:** Read the PDF and the web app files, checked the Python setup (Python 3.9, Tkinter, matplotlib present; pandas and openpyxl missing), and recommended Option A (port Crane Operator). Asked three questions: which option, which new features, and where the project should live.
+
+**Worked / user changed:** Chose Option A, the new features "Save / open game files" and "Export game results to Excel", and a new `crane-operator-desktop` folder.
+
+## 2. 2026-11-30
+**Prompt:** (answers to the three questions: Option A; save / open game files and export game results to an Excel file; new `crane-operator-desktop` folder)
+
+**Agent did:** Created the folder and git repo, wrote `AGENTS.md`, this log, and a first-draft `spec.md` ported from the web spec (seven sections plus Platform, the two ported web features, and the two new features, with a validation table still to fill in).
+
+**Worked / user changed:** (to be filled in after the user reads the draft)
