@@ -27,3 +27,10 @@
 **Agent did:** Built stage 1 (first working version) from the Build stages section of `spec.md`: `app.py` with a Tkinter window, canvas side view, trolley and hook motion, Level 1 loads, load chart rules, warning banner, tip-over animation, timer, falling loads, score, end screen, job list, readouts, load chart plot and details panel. The game rules live in a `Game` class with no Tkinter code in it, so `validate.py` can test them in stage 2. Wrote `README.md`.
 
 **Worked / user changed:** The game rules passed a scripted check without a window (trolley sweep 13.0 s, a full Level 1 game scoring 555, fall time 1.58 s). The window itself could not be tested by the agent: on this Mac the system Python's Tk 8.5 hangs even on an empty window. The agent also replaced a rotated chart label that Tk 8.5 does not support. (User to play it and fill in the result.)
+
+## 5. 2026-11-30
+**Prompt:** "wait for my test, can you walk me through what i need to install?"
+
+**Agent did:** Held off on stage 2 and explained how to install Python from python.org (which includes Tk 8.6), check the Tk version, and run `app.py`.
+
+**Worked / user changed:** (to be filled in after the user tests the app)
