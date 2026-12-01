@@ -282,3 +282,5 @@ Latest run: after the CSV export (2026-11-30), with `python validate.py`, which 
 
 **Confirmed by the user in the app (2026-11-30):** test B1. With the steel beam on the hook and the trolley set to 74 ft, the user checked the details panel and the warning banner, and the result matched the hand value (92.3%, warning, no tip). The user ran this themselves; the agent did not.
 
+The user also reported (2026-11-30) playing Levels 2 and 3 all the way through, trying File > Save game and File > Open game and File > Export results to CSV with the real file dialogs, and following the README steps on their own machine, all without any issue. These are the user's own reports; the numbers for F1 and F2 above come from the script.
+

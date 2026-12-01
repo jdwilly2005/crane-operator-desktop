@@ -54,7 +54,7 @@
 
 **Agent did:** Built the Levels feature (stage 3) from the Features section of `spec.md`: level data for three levels, a level drop-down on the title card that also sets that level's time limit, a "Next level" button after a win, and a total score across the levels won. Added validation test G (every target is reachable, and scripted full runs of Levels 2 and 3 match the score formula) and reran all cases.
 
-**Worked / user changed:** The 22 validation cases passed (16 earlier cases plus the new Level checks). A scripted run through all three levels in the window found a real bug from stage 1: winning by pressing Space never showed the end screen, because the window only noticed a mode change inside its timer. The agent fixed it so the timer checks the mode every tick. The user restarted the app and confirmed the level drop-down works on the title card (entries 9 and 10). The user has not reported playing Levels 2 and 3 all the way through; the agent checked their scores with scripted full runs that matched the hand values (476 and 477 points).
+**Worked / user changed:** The 22 validation cases passed (16 earlier cases plus the new Level checks). A scripted run through all three levels in the window found a real bug from stage 1: winning by pressing Space never showed the end screen, because the window only noticed a mode change inside its timer. The agent fixed it so the timer checks the mode every tick. The user restarted the app and confirmed the level drop-down works on the title card (entries 9 and 10). The agent checked the Level 2 and 3 scores with scripted full runs that matched the hand values (476 and 477 points), and the user later reported playing Levels 2 and 3 all the way through without any issue (entry 22).
 
 ## 9. 2026-11-30
 **Prompt:** "I'm not seeing the levels selection from a title card, do i need to restart the app?"
@@ -110,21 +110,21 @@
 
 **Agent did:** Built Feature A (save and open game files, stage 5) from the Features section of `spec.md`: a File menu with Save game and Open game (Ctrl+S, Ctrl+O), a JSON file holding the whole game, strict checks when opening so a bad file is rejected with a message and the current game is kept, and opening resumes paused. Added validation tests F1 (round trip, and files that must be rejected) and reran all cases.
 
-**Worked / user changed:** All 34 validation cases pass (4 new F1 cases). A window check with stubbed file dialogs saved a Level 2 game, opened it from Level 1 with the load still on the hook and the game paused, and a junk file was rejected with the game unchanged. The agent also tightened one of its own sloppy new checks. The user started the app with this feature but has not reported trying File > Save game and File > Open game with the real dialogs.
+**Worked / user changed:** All 34 validation cases pass (4 new F1 cases). A window check with stubbed file dialogs saved a Level 2 game, opened it from Level 1 with the load still on the hook and the game paused, and a junk file was rejected with the game unchanged. The agent also tightened one of its own sloppy new checks. The user later tried File > Save game and File > Open game with the real dialogs and reported no issue (entry 22).
 
 ## 17. 2026-11-30
 **Prompt:** "Yes, build CSV export"
 
 **Agent did:** Built Feature B (export results to CSV, stage 6) from the Features section of `spec.md`: File > Export results to CSV and an Export results button on the end screen, writing one row per load with the game totals repeated on each row, using only Python's `csv` module. Added validation test F2 (a finished game and a time-up game are exported, read back, and compared with the score and counts) and reran all cases.
 
-**Worked / user changed:** All 38 validation cases pass (4 new F2 cases). The first run of the new test crashed because it reused a variable name from the script's own results list; the agent renamed it. A window check finished Level 3, pressed the Export results button with a stubbed file dialog, and read the file: 545 points (500 + 120 - 75) on every row with three warnings flagged. The user started the app with this feature but has not reported trying Export results with the real dialog or opening the CSV.
+**Worked / user changed:** All 38 validation cases pass (4 new F2 cases). The first run of the new test crashed because it reused a variable name from the script's own results list; the agent renamed it. A window check finished Level 3, pressed the Export results button with a stubbed file dialog, and read the file: 545 points (500 + 120 - 75) on every row with three warnings flagged. The user later tried Export results with the real dialog and reported no issue (entry 22).
 
 ## 18. 2026-11-30
 **Prompt:** "Yes, finish the README"
 
 **Agent did:** Rewrote `README.md` so it covers install, run, controls, the safe-reach overlay, levels, saving and opening games, exporting results to CSV, and how to run the validation script. Then zipped the project, unzipped the copy into a new empty folder, and ran the validation script and the app from there, as the TA will.
 
-**Worked / user changed:** The agent zipped the project without the git folder, unzipped it into a new empty folder, and ran `python validate.py` (38 of 38 pass) and the app (it opens and starts a game) from there. It also found that a compiled `__pycache__` file had been committed by accident and removed it from git. The user has not reported following the README steps on their own machine.
+**Worked / user changed:** The agent zipped the project without the git folder, unzipped it into a new empty folder, and ran `python validate.py` (38 of 38 pass) and the app (it opens and starts a game) from there. It also found that a compiled `__pycache__` file had been committed by accident and removed it from git. The user later followed the README on their own machine and reported no issue (entry 22).
 
 ## 19. 2026-11-30
 **Prompt:** "Yes, push to GitHub"
@@ -145,4 +145,11 @@
 
 **Agent did:** Filled in the "Worked / user changed" line of every entry that was still a placeholder or said the user had yet to test something. Each line says only what actually happened in this session (what the user answered, ran, confirmed or asked to change next). Where the user has not reported trying something, the line says so instead of claiming it worked.
 
-**Worked / user changed:** The agent filled in the lines using only what happened in the session. Three items are still open because the user has not reported them: playing Levels 2 and 3 through, trying Save / Open and Export results with the real file dialogs, and following the README steps.
+**Worked / user changed:** The agent filled in the lines using only what happened in the session. Three items were still open because the user had not reported them (playing Levels 2 and 3, the real Save / Open and Export dialogs, and the README steps); the user then reported all three done without issue (entry 22).
+
+## 22. 2026-11-30
+**Prompt:** "I completed all of this without issue." (about playing Levels 2 and 3 through, trying Save / Open and Export results with the real file dialogs, and following the README on their own machine)
+
+**Agent did:** Updated entries 8, 16, 17, 18 and 21 to record the user's report, and added a line to the Validation results section of `spec.md` saying the user also tried Save / Open and the CSV export in the app.
+
+**Worked / user changed:** The user reported that all three checks worked without any issue. No changes were asked for.
