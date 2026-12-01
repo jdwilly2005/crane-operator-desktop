@@ -142,6 +142,20 @@ for li, left, warns_hand in ((1, 101, 1), (2, 52, 3)):
         record("G: total across levels won", "Level 3 only: 477 points", "%d points (levels %s)" % (total, won),
                total == hand)
 
+# ---- H. Safe-reach overlay: green and safe reach worked by hand (spec.md, Feature 2)
+# Hand: safe reach = farthest table radius with capacity >= W; green reach = farthest with capacity >= W / 0.90.
+H = (("Steel beam", 12000, 50, 75), ("Concrete bucket", 8000, 100, 100), ("Precast panel", 6000, 125, 125),
+     ("Rebar bundle", 3000, 150, 150), ("HVAC unit (Level 3)", 13000, 50, 75), ("Generator (Level 2)", 9000, 75, 100))
+for name, w, g_hand, s_hand in H:
+    green, safe = app.reach_of(w)
+    record("H: reach, %s %s lb" % (name, format(w, ",")), "green %d ft, safe %d ft (hand)" % (g_hand, s_hand),
+           "green %d ft, safe %d ft" % (green, safe), (green, safe) == (g_hand, s_hand))
+ok = all(app.reach_of(w)[0] <= app.reach_of(w)[1] for w in range(500, 20001, 500))
+record("H: green reach never beyond safe reach", "green <= safe for every load from 500 to 20,000 lb",
+       "holds" if ok else "violated", ok)
+none = app.reach_of(25000)
+record("H: load too heavy for every radius", "0 ft, 0 ft (spec: 0 if none qualifies)", "%d ft, %d ft" % none, none == (0, 0))
+
 # ---- results
 print("| Test | Expected (source) | Actual | Pass? |")
 print("|---|---|---|---|")

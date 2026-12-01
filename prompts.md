@@ -90,3 +90,10 @@
 **Agent did:** Recorded the user's in-app confirmation of test B1 in the Validation results section of `spec.md`.
 
 **Worked / user changed:** The user ran test B1 in the app themselves (steel beam on the hook, trolley set to 74 ft) and it passed.
+
+## 14. 2026-11-30
+**Prompt:** "Yes, build overlay"
+
+**Agent did:** Built the safe-reach overlay (stage 4) from the Features section of `spec.md`: while a load is on the hook, a strip above the jib is green up to the green reach, amber to the safe reach and red beyond, with a "Safe reach: N ft" label; the load chart gets a dotted vertical line at the safe reach; and the details panel lists the green and safe reach. Added validation test H (reach values worked by hand for six loads, plus a green-never-above-safe check) and reran all cases.
+
+**Worked / user changed:** (to be filled in after the user tries it)

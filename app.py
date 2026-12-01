@@ -36,6 +36,20 @@ def capacity(r):
     return table_row(r)[1]
 
 
+def reach_of(W):
+    """Safe-reach overlay. For a load of W lb:
+    green reach = largest table radius with capacity at least W / 0.90 (utilization under 90%),
+    safe reach = largest table radius with capacity at least W (utilization up to 100%).
+    0 ft if no table radius qualifies."""
+    green = safe = 0
+    for radius, cap in TABLE:
+        if cap >= W:
+            safe = radius
+        if cap * 9 >= W * 10:
+            green = radius
+    return green, safe
+
+
 # Level data: building (x0, x1 ft from the mast, height ft, floor spacing ft), time limit (s)
 # and loads. Each load: weight (lb), size w x h (ft), start radius, target radius, target height (ft).
 LEVELS = [
@@ -392,6 +406,8 @@ class App:
         ch.pack(fill="x", pady=8)
         self.chart = tk.Canvas(ch, width=360, height=215, bg="#ffffff", highlightthickness=0)
         self.chart.pack()
+        tk.Label(ch, text="Dashed: 90% of capacity. Dotted: safe reach of the load on the hook.",
+                 font=("Helvetica", 10), fg=MUTED, wraplength=350, justify="left").pack(anchor="w")
         self.draw_chart_static()
 
         # job list
@@ -416,19 +432,20 @@ class App:
         self.dv = {}
         for i, (key, label) in enumerate((("r", "Exact radius (ft)"), ("tab", "Table radius used (ft)"),
                                           ("cap", "Capacity (lb)"), ("load", "Load (lb)"),
-                                          ("util", "Utilization (%)"), ("fh", "Last fall height (ft)"),
+                                          ("util", "Utilization (%)"), ("green", "Green reach, under 90% (ft)"),
+                                          ("safe", "Safe reach, up to 100% (ft)"), ("fh", "Last fall height (ft)"),
                                           ("ft", "Last fall time (s)"))):
             tk.Label(self.details, text=label, font=("Helvetica", 11)).grid(row=i, column=0, sticky="w")
             self.dv[key] = tk.Label(self.details, text="", font=("Helvetica", 11, "bold"), anchor="e")
             self.dv[key].grid(row=i, column=1, sticky="e", padx=(16, 0))
         self.details.columnconfigure(1, weight=1)
-        tk.Label(self.details, text="Set trolley radius (ft)", font=("Helvetica", 11)).grid(row=7, column=0, sticky="w")
+        tk.Label(self.details, text="Set trolley radius (ft)", font=("Helvetica", 11)).grid(row=9, column=0, sticky="w")
         self.set_r = tk.StringVar(value="50.0")
         self.set_entry = tk.Entry(self.details, textvariable=self.set_r, width=8, justify="right", font=("Helvetica", 11))
-        self.set_entry.grid(row=7, column=1, sticky="e")
+        self.set_entry.grid(row=9, column=1, sticky="e")
         self.set_entry.bind("<Return>", self.apply_set_radius)
         tk.Label(self.details, text="Testing aid for validation: moves the trolley to an exact radius (20 to 150 ft).",
-                 font=("Helvetica", 10), fg=MUTED, wraplength=340, justify="left").grid(row=8, column=0, columnspan=2, sticky="w")
+                 font=("Helvetica", 10), fg=MUTED, wraplength=340, justify="left").grid(row=10, column=0, columnspan=2, sticky="w")
 
     def on_side_resize(self, _e=None):
         c = self.side_canvas
@@ -737,6 +754,14 @@ class App:
         line(0, 3, 150, 12)
         line(0, 3, -30, 12)
 
+        # safe-reach strip above the jib, only while a load is on the hook
+        if st["hk"]:
+            green, safe = reach_of(st["W"])
+            gE, sE = min(R_MAX, max(R_MIN, green)), min(R_MAX, max(R_MIN, safe))
+            for a, b, col in ((R_MIN, gE, OK), (gE, sE, WARN), (sE, R_MAX, BAD)):
+                if b > a:
+                    poly([(a, 7.5), (b, 7.5), (b, 11.5), (a, 11.5)], col, "")
+
         r, h = g.r, g.h
         line(r, 21, r, 215 - h - 5)                        # cable
         rect(r - 4, 17, r + 4, 21, CRANE)                  # trolley
@@ -748,6 +773,14 @@ class App:
         c.create_oval(X(hx - 2), Y(hy - 2), X(hx + 2), Y(hy + 2), fill=TEXT, outline=TEXT)
         if hk:
             self.badge(X(rot(r, 215 - h - 4)[0]), Y(rot(r, 215 - h - 4)[1]), hk.id, s)
+
+        if st["hk"]:
+            lx, ly = rot(min(140, max(38, sE)), 3.0)
+            lab = "Safe reach: %d ft" % safe
+            fs = max(9, int(4.4 * s))
+            for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):          # light outline so it reads on the sky
+                c.create_text(X(lx) + dx, Y(ly) + dy, text=lab, fill=SKY, font=("Helvetica", fs, "bold"))
+            c.create_text(X(lx), Y(ly), text=lab, fill=TEXT, font=("Helvetica", fs, "bold"))
 
         # radius scale along the ground
         for v in range(0, 151, 25):
@@ -824,7 +857,13 @@ class App:
         texts = {"ok": "Safe (under 90% of capacity)", "warn": "Warning: 90% of capacity", "bad": "Over capacity: crane tips"}
         self.rv_status.config(text=texts[cls] if st["hk"] else "No load on hook")
         # chart marker
-        self.chart.delete("marker")
+        self.chart.delete("marker", "reach")
+        if st["hk"]:
+            green, safe = reach_of(st["W"])
+            xr = self.cx(min(R_MAX, max(R_MIN, safe)))
+            self.chart.create_line(xr, 20, xr, 170, fill=TEXT, dash=(2, 3), width=2, tags="reach")
+            self.chart.create_text(min(300, max(90, xr)), 12, text="Safe reach %d ft" % safe, fill=TEXT,
+                                   font=("Helvetica", 10, "bold"), tags="reach")
         x, y = self.cx(g.r), self.cy(st["W"])
         self.chart.create_oval(x - 6, y - 6, x + 6, y + 6, fill=CLS_FG[cls], outline="#ffffff", width=2, tags="marker")
         # job list (rebuilt only when it changes)
@@ -841,6 +880,9 @@ class App:
             self.dv["cap"].config(text=num(st["cap"]))
             self.dv["load"].config(text=num(st["W"]))
             self.dv["util"].config(text=num(st["u"] * 100, 2))
+            green, safe = reach_of(st["W"]) if st["hk"] else (None, None)
+            self.dv["green"].config(text=str(green) if st["hk"] else "-")
+            self.dv["safe"].config(text=str(safe) if st["hk"] else "-")
             self.dv["fh"].config(text=num(g.last_fall[0], 1) if g.last_fall else "-")
             self.dv["ft"].config(text=num(g.last_fall[1], 2) if g.last_fall else "-")
             if self.root.focus_get() is not self.set_entry:
