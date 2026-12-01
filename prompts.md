@@ -160,3 +160,10 @@
 **Agent did:** Pushed the latest commits (the filled-in prompt log and the spec update) to the GitHub repository.
 
 **Worked / user changed:** The push succeeded and GitHub shows the same commits as the local repository.
+
+## 24. 2026-11-30
+**Prompt:** "zip the project folder for me"
+
+**Agent did:** Zipped the project folder into `crane-operator-desktop.zip` (next to the folder, not inside it), leaving out `__pycache__` and `.DS_Store`, then unzipped a copy into a new empty folder and ran `python validate.py` from it.
+
+**Worked / user changed:** The zip unzips cleanly and the validation script passes from the unzipped copy. Nothing was changed by the user.
