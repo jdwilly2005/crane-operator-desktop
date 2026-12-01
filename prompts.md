@@ -104,3 +104,10 @@
 **Agent did:** Recorded the user's check of the overlay in entry 14.
 
 **Worked / user changed:** The user checked the overlay in the app and was happy with it. No changes.
+
+## 16. 2026-11-30
+**Prompt:** "Yes, build Save/Open"
+
+**Agent did:** Built Feature A (save and open game files, stage 5) from the Features section of `spec.md`: a File menu with Save game and Open game (Ctrl+S, Ctrl+O), a JSON file holding the whole game, strict checks when opening so a bad file is rejected with a message and the current game is kept, and opening resumes paused. Added validation tests F1 (round trip, and files that must be rejected) and reran all cases.
+
+**Worked / user changed:** All 34 validation cases pass (4 new F1 cases). A window check with stubbed file dialogs saved a Level 2 game, opened it from Level 1 with the load still on the hook and the game paused, and a junk file was rejected with the game unchanged. The agent also tightened one of its own sloppy new checks. Still to do: the user tries File > Save game and File > Open game with the real dialogs.

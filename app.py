@@ -4,10 +4,13 @@ Run with:  python app.py
 The game rules are in the Game class (no Tkinter code), so validate.py can test them.
 Units: feet (ft), pounds (lb), seconds (s).
 """
+import json
 import math
+import os
+import sys
 import time
 import tkinter as tk
-from tkinter import ttk
+from tkinter import filedialog, messagebox, ttk
 
 # ---------------------------------------------------------------- constants
 R_MIN, R_MAX = 20.0, 150.0          # trolley radius limits (ft)
@@ -75,6 +78,18 @@ LEVELS = [
 ]
 
 
+FILE_ID, FILE_VERSION = "crane-operator-desktop", 1
+LOAD_STATES = ("waiting", "hooked", "placed", "falling", "ground")
+
+
+def _is_int(v):
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def _is_num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+
 class Load:
     def __init__(self, d):
         self.id, self.name, self.w = d["id"], d["name"], d["w"]
@@ -128,6 +143,92 @@ class Game:
         self.last_fall = None        # (height ft, time s)
         self.events = []             # (text, kind) score messages for the UI
         self.warn_flash = False
+
+    # ----- save and open (Feature A)
+    def to_dict(self):
+        """Everything needed to resume this game, as plain numbers and text."""
+        return {
+            "app": FILE_ID, "version": FILE_VERSION,
+            "level": self.level + 1,
+            "mode": self.mode if self.mode in ("title", "running", "paused") else "paused",
+            "time_limit": self.time_limit, "time_left": self.time_left,
+            "r": self.r, "h": self.h,
+            "level_scores": list(self.level_scores),
+            "last_fall": list(self.last_fall) if self.last_fall else None,
+            "loads": [{"id": l.id, "state": l.state, "cx": l.cx, "bottom": l.bottom, "warned": l.warned,
+                       "drops": l.drops, "fall_t": l.fall_t, "b0": l.b0, "surface": l.surface}
+                      for l in self.loads],
+        }
+
+    @classmethod
+    def from_dict(cls, d):
+        """Build a game from saved data. Raises ValueError (with a plain message) if anything is wrong,
+        so the caller can keep the current game."""
+        def bad(msg):
+            raise ValueError(msg)
+        if not isinstance(d, dict) or d.get("app") != FILE_ID:
+            bad("This is not a Crane Operator game file.")
+        if d.get("version") != FILE_VERSION:
+            bad("This game file has a version (%s) that this app does not read." % d.get("version"))
+        lv = d.get("level")
+        if not _is_int(lv) or not 1 <= lv <= len(LEVELS):
+            bad("The level in the file is not between 1 and %d." % len(LEVELS))
+        g = cls(lv - 1)
+        tl = d.get("time_limit")
+        if not _is_int(tl) or not 60 <= tl <= 600:
+            bad("The time limit in the file is not between 60 and 600 s.")
+        tt = d.get("time_left")
+        if not _is_num(tt) or not 0 < tt <= tl:
+            bad("The time left in the file is not between 0 and the time limit.")
+        r, h = d.get("r"), d.get("h")
+        if not _is_num(r) or not R_MIN <= r <= R_MAX:
+            bad("The trolley radius in the file is not between 20 and 150 ft.")
+        if not _is_num(h) or not H_MIN <= h <= H_MAX:
+            bad("The hook height in the file is not between 0 and 190 ft.")
+        scores = d.get("level_scores")
+        if (not isinstance(scores, list) or len(scores) != len(LEVELS)
+                or not all(v is None or (_is_int(v) and v >= 0) for v in scores)):
+            bad("The level scores in the file are not valid.")
+        mode = d.get("mode")
+        if mode not in ("title", "running", "paused"):
+            bad("The game mode in the file is not valid.")
+        lf = d.get("last_fall")
+        if lf is not None and not (isinstance(lf, list) and len(lf) == 2 and all(_is_num(x) and x >= 0 for x in lf)):
+            bad("The last fall in the file is not valid.")
+        saved = d.get("loads")
+        if not isinstance(saved, list) or len(saved) != len(g.loads):
+            bad("The file does not have the %d loads of level %d." % (len(g.loads), lv))
+        hooked = 0
+        for l, sv in zip(g.loads, saved):
+            if not isinstance(sv, dict) or sv.get("id") != l.id:
+                bad("The loads in the file do not match level %d." % lv)
+            st = sv.get("state")
+            if st not in LOAD_STATES:
+                bad("Load %d has an unknown state." % l.id)
+            nums = [sv.get(k) for k in ("cx", "bottom", "fall_t", "b0", "surface")]
+            if not all(_is_num(x) for x in nums) or not _is_int(sv.get("drops")) or sv["drops"] < 0 \
+                    or not isinstance(sv.get("warned"), bool):
+                bad("Load %d has values that are not valid." % l.id)
+            if not (0 <= sv["cx"] <= 200 and 0 <= sv["bottom"] <= H_MAX and sv["fall_t"] >= 0 and sv["b0"] >= sv["surface"] >= 0):
+                bad("Load %d has a position that is not valid." % l.id)
+            l.state, l.warned, l.drops = st, sv["warned"], sv["drops"]
+            l.cx, l.bottom, l.fall_t, l.b0, l.surface = (float(x) for x in nums)
+            if st == "waiting":
+                l.cx, l.bottom = float(l.sr), 0.0
+            elif st == "placed":
+                l.cx, l.bottom = float(l.tr), float(l.th)
+            elif st == "hooked":
+                hooked += 1
+                if h - l.ht < 0:
+                    bad("The hook is too low for the load on it.")
+                l.cx, l.bottom = float(r), float(h) - l.ht
+        if hooked > 1:
+            bad("More than one load is on the hook.")
+        g.time_limit, g.time_left, g.r, g.h = tl, float(tt), float(r), float(h)
+        g.level_scores = list(scores)
+        g.last_fall = tuple(float(x) for x in lf) if lf else None
+        g.mode = "title" if mode == "title" else "paused"      # a saved game resumes paused
+        return g
 
     def set_time_limit(self, s):
         self.time_limit = int(s)
@@ -302,6 +403,21 @@ class Game:
                 self.end_game("tip")
 
 
+def save_game(game, path):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(game.to_dict(), f, indent=2)
+
+
+def load_game(path):
+    """Read a saved game. Raises ValueError (bad file) or OSError (cannot read)."""
+    with open(path, "r", encoding="utf-8") as f:
+        try:
+            data = json.load(f)
+        except ValueError:
+            raise ValueError("This file is not a Crane Operator game file (it is not valid JSON).")
+    return Game.from_dict(data)
+
+
 # ---------------------------------------------------------------- colors
 SKY, GROUND = "#cfe8fb", "#8a8f94"
 CRANE, CRANE_DARK = "#f2b705", "#b88700"
@@ -343,6 +459,7 @@ class App:
         self.toasts = []              # (text, kind, expiry time)
         self.jobs_cache = None
         self.shown_mode = "title"
+        self.build_menu()
         self.build_top()
         self.build_body()
         self.build_overlays()
@@ -353,6 +470,20 @@ class App:
         self.tick()
 
     # ----- layout
+    def build_menu(self):
+        menubar = tk.Menu(self.root)
+        fm = tk.Menu(menubar, tearoff=0)
+        fm.add_command(label="Save game...", accelerator="Ctrl+S", command=self.save_game)
+        fm.add_command(label="Open game...", accelerator="Ctrl+O", command=self.open_game)
+        fm.add_separator()
+        fm.add_command(label="Quit", command=self.root.destroy)
+        menubar.add_cascade(label="File", menu=fm)
+        self.root.config(menu=menubar)
+        mods = ["Control"] + (["Command"] if sys.platform == "darwin" else [])
+        for mod in mods:
+            self.root.bind_all("<%s-s>" % mod, lambda e: self.save_game())
+            self.root.bind_all("<%s-o>" % mod, lambda e: self.open_game())
+
     def build_top(self):
         bar = tk.Frame(self.root, bg="#ffffff", highlightthickness=1, highlightbackground="#cfd8e1")
         bar.grid(row=0, column=0, columnspan=2, sticky="ew")
@@ -556,6 +687,42 @@ class App:
         self.game.set_level(self.game.level + 1)
         self.show_level()
 
+    def save_game(self):
+        g = self.game
+        if g.mode in ("tipping", "end"):
+            messagebox.showinfo("Save game", "This game is over, so there is nothing to save. "
+                                "Restart, or open a saved game.")
+            return
+        if g.mode == "running":
+            self.toggle_pause()
+        path = filedialog.asksaveasfilename(title="Save game", defaultextension=".json",
+                                            initialfile="crane-operator-save.json",
+                                            filetypes=[("Crane Operator game", "*.json"), ("All files", "*.*")])
+        if not path:
+            return
+        try:
+            save_game(g, path)
+        except OSError as ex:
+            messagebox.showerror("Save game", "The game could not be saved.\n\n%s" % ex)
+            return
+        messagebox.showinfo("Save game", "Game saved to %s." % os.path.basename(path))
+
+    def open_game(self):
+        if self.game.mode == "running":
+            self.toggle_pause()
+        path = filedialog.askopenfilename(title="Open game", filetypes=[("Crane Operator game", "*.json"), ("All files", "*.*")])
+        if not path:
+            return
+        try:
+            new = load_game(path)
+        except (OSError, ValueError) as ex:
+            messagebox.showerror("Open game", "The game could not be opened. Your current game is unchanged.\n\n%s" % ex)
+            return
+        self.game = new
+        self.jobs_cache = None
+        self.show_level()
+        self.toasts.append(("Game opened: %s" % os.path.basename(path), "pos", time.perf_counter() + 2.8))
+
     def toggle_pause(self):
         self.root.focus_set()
         self.game.toggle_pause()
@@ -593,6 +760,8 @@ class App:
             return
         if self.typing():
             return
+        if e.state & 0x4 or (sys.platform == "darwin" and e.state & 0x8):
+            return                              # Ctrl+S, Ctrl+O and similar are menu shortcuts, not crane keys
         m = self.game.mode
         act = KEYMAP.get(e.keysym)
         if act:

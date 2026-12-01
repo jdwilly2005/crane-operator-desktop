@@ -174,7 +174,7 @@ A load released off target with its bottom 40 ft above the ground: `t = sqrt(2 x
 - E2, proportionality: at a fixed radius, doubling the load weight doubles `u` (checked at 60, 90 and 120 ft with the bucket weight and twice it).
 
 ### F. New feature checks
-- F1, save / open round trip: save a game partway through, open it, and every saved value (level, time left, radius, hook height, load states, score) is the same as before saving.
+- F1, save / open: save a game partway through (Level 2, one load placed, one dropped, one on the hook with a warning, 123.4 s left, a score already saved for Level 1), open it, and every saved value (level, time left, radius, hook height, load states, scores) is the same as before saving; opening resumes paused; and ten kinds of bad file (not a game file, wrong version, level 9, radius 999 ft, time left above the limit, a missing load, an unknown load state, two loads on the hook, text where a number goes, not JSON at all) are each rejected with a message.
 - F2, export matches the screen: export results from a finished game, read the `.csv` back with the `csv` module, and the final score, loads placed, warnings and off-target counts equal the end screen.
 
 ## 7. Out of scope
@@ -214,6 +214,8 @@ Floors are every 20 ft (Levels 1 and 3) or every 10 ft (Level 2).
 
 ### New in the desktop version (the two added features)
 - **Feature A: Save and open game files.** File > Save game writes the current game to a `.json` file: level, time limit and time left, trolley radius, hook height, which load is on the hook, each load's position, state, warning flag and drop count, and the scores of levels already won. File > Open game reads it back and resumes paused. A file that is not a valid game file is rejected with a message and the current game is kept.
+
+**Built (stage 5).** File > Save game (Ctrl+S, Cmd+S on a Mac) and File > Open game (Ctrl+O, Cmd+O) use the system file dialogs. The file is plain JSON, so it can be read in any text editor. Saving pauses a running game first. A finished game (end screen or tip-over) cannot be saved. Opening checks every value (ranges, load list, states, at most one load on the hook) before replacing the current game.
 - **Feature B: Export results to CSV.** File > Export results to CSV (or the end-screen button) writes a `.csv` file with one row per load and a header row. Columns: level, outcome (win, tipped or time up), time limit (s), time left (s), load name, weight (lb), target radius (ft), target height (ft), status, warned (yes/no), off-target releases, and the game-level totals repeated on each row (loads placed, warnings, off-target releases, final score in points). The file opens directly in Excel, Numbers or pandas. Column headings carry units.
 
 ## Build stages
@@ -231,7 +233,7 @@ Build one stage at a time, run the validation cases, and commit before the next.
 After every stage, rerun `validate.py` and report any change.
 
 ## Validation results
-Latest run: after the safe-reach overlay (2026-11-30), with `python validate.py`, which tests the same `Game` class the app uses. Expected values are hand calculations from the load chart in Section 3 (tests A to D, hand values carried over from the web app spec; the Level 2 and 3 scores in G and the reaches in H are the hand values from the Features section) or properties that need no hand value (E1, E2, and the green-never-beyond-safe check in H).
+Latest run: after Save / Open (2026-11-30), with `python validate.py`, which tests the same `Game` class the app uses. Expected values are hand calculations from the load chart in Section 3 (tests A to D, hand values carried over from the web app spec; the Level 2 and 3 scores in G and the reaches in H are the hand values from the Features section) or properties that need no hand value (E1, E2, the green-never-beyond-safe check in H, and the save / open round trip in F1).
 
 | Test | Expected (source) | Actual | Pass? |
 |---|---|---|---|
@@ -265,8 +267,12 @@ Latest run: after the safe-reach overlay (2026-11-30), with `python validate.py`
 | H: reach, Generator (Level 2) 9,000 lb | green 75 ft, safe 100 ft (hand) | green 75 ft, safe 100 ft | Pass |
 | H: green reach never beyond safe reach | green <= safe for every load from 500 to 20,000 lb | holds | Pass |
 | H: load too heavy for every radius | 0 ft, 0 ft (spec: 0 if none qualifies) | 0 ft, 0 ft | Pass |
+| F1: save, then open | every saved value comes back the same (level, time, position, loads, score) | identical | Pass |
+| F1: the saved game is a real mid-game state | 1 placed, 1 dropped, 1 on hook, 1 warning; score 100 - 25 - 50 = 25 (hand) | 1 placed, 1 drops, Generator on hook, 1 warnings; score 25 | Pass |
+| F1: opening resumes paused | mode paused | mode paused | Pass |
+| F1: bad files are rejected | all 11 bad files raise a message | 11 of 11 rejected | Pass |
 
-30 of 30 cases pass. The 16 cases in A to E also passed on the stage 2 build, and the 22 cases through G passed after Levels.
+34 of 34 cases pass. The 16 cases in A to E also passed on the stage 2 build, the 22 cases through G after Levels, and the 30 cases through H after the overlay.
 
 **Confirmed by the user in the app (2026-11-30):** test B1. With the steel beam on the hook and the trolley set to 74 ft, the user checked the details panel and the warning banner, and the result matched the hand value (92.3%, warning, no tip). The user ran this themselves; the agent did not.
 

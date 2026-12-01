@@ -156,6 +156,80 @@ record("H: green reach never beyond safe reach", "green <= safe for every load f
 none = app.reach_of(25000)
 record("H: load too heavy for every radius", "0 ft, 0 ft (spec: 0 if none qualifies)", "%d ft, %d ft" % none, none == (0, 0))
 
+# ---- F1. Save and open: round trip, and bad files are rejected
+import copy
+import json
+import os
+import tempfile
+
+
+def snapshot(g):
+    """Every value a saved game must bring back."""
+    return {"level": g.level, "mode": g.mode, "time_limit": g.time_limit, "time_left": g.time_left,
+            "r": g.r, "h": g.h, "score": g.score(), "counts": g.counts(), "level_scores": list(g.level_scores),
+            "last_fall": g.last_fall,
+            "loads": [(l.id, l.state, l.cx, l.bottom, l.warned, l.drops) for l in g.loads]}
+
+
+g = app.Game(1)                                    # Level 2, partway through
+g.level_scores = [555, None, None]
+g.start()
+g.time_left = 123.4
+pipe, gen, pallet = g.loads[0], g.loads[1], g.loads[2]
+g.r, g.h = float(pipe.sr), float(pipe.ht); pipe.bottom = 0.0; g.after_move(); g.pick_up()      # place the pipe bundle
+g.set_radius(pipe.tr); g.h = pipe.th + pipe.ht; g.after_move(); g.release()
+g.r, g.h = float(pallet.sr), float(pallet.ht); pallet.bottom = 0.0; g.after_move(); g.pick_up()  # drop the pallet
+g.set_radius(60.0); g.h = 30.0; g.after_move(); g.release()
+while pallet.state == "falling":
+    g.update(0.01, set(), False)
+g.r, g.h = float(gen.sr), float(gen.ht); gen.bottom = 0.0; g.after_move(); g.pick_up()           # generator on the hook
+g.set_radius(90.0); g.h = 77.5; g.after_move()                                                  # at 100%: warned
+g.mode = "paused"
+before = snapshot(g)
+path = os.path.join(tempfile.mkdtemp(), "save.json")
+app.save_game(g, path)
+after = snapshot(app.load_game(path))
+record("F1: save, then open", "every saved value comes back the same (level, time, position, loads, score)",
+       "identical" if before == after else "differs: %s" % {k: (before[k], after[k]) for k in before if before[k] != after[k]},
+       before == after)
+record("F1: the saved game is a real mid-game state", "1 placed, 1 dropped, 1 on hook, 1 warning; score 100 - 25 - 50 = 25 (hand)",
+       "%d placed, %d drops, %s on hook, %d warnings; score %d" % (g.counts()[0], g.counts()[2], g.hooked().name, g.counts()[1], g.score()),
+       g.counts() == (1, 1, 1) and g.hooked() is gen and pallet.state == "ground" and g.score() == 25)
+resumed = app.load_game(path)
+record("F1: opening resumes paused", "mode paused", "mode " + resumed.mode, resumed.mode == "paused")
+
+good = json.load(open(path))
+def broken(change):
+    d = copy.deepcopy(good)
+    change(d)
+    return d
+bad_files = [
+    ("not a game file", {"hello": 1}),
+    ("not an object", [1, 2, 3]),
+    ("wrong version", broken(lambda d: d.update(version=99))),
+    ("level 9", broken(lambda d: d.update(level=9))),
+    ("radius 999 ft", broken(lambda d: d.update(r=999))),
+    ("time left above the limit", broken(lambda d: d.update(time_left=d["time_limit"] + 1))),
+    ("missing load", broken(lambda d: d["loads"].pop())),
+    ("unknown load state", broken(lambda d: d["loads"][0].update(state="flying"))),
+    ("two loads on the hook", broken(lambda d: [d["loads"][0].update(state="hooked"), d["loads"][1].update(state="hooked")])),
+    ("text where a number goes", broken(lambda d: d.update(h="high"))),
+]
+rejected = []
+for label, d in bad_files:
+    try:
+        app.Game.from_dict(d)
+    except ValueError:
+        rejected.append(label)
+notjson = os.path.join(os.path.dirname(path), "notjson.json")
+open(notjson, "w").write("this is not json {")
+try:
+    app.load_game(notjson)
+except ValueError:
+    rejected.append("not JSON at all")
+record("F1: bad files are rejected", "all %d bad files raise a message" % (len(bad_files) + 1),
+       "%d of %d rejected" % (len(rejected), len(bad_files) + 1), len(rejected) == len(bad_files) + 1)
+
 # ---- results
 print("| Test | Expected (source) | Actual | Pass? |")
 print("|---|---|---|---|")
