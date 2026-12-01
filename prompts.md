@@ -131,7 +131,7 @@
 
 **Agent did:** Checked whether the GitHub CLI is signed in and whether the repository already has a remote, then asked the user how to name and share the new repository before publishing anything.
 
-**Worked / user changed:** The user chose a public repository named `crane-operator-desktop`. When asked, the user also chose to rewrite the 19 local commits to their GitHub no-reply address before publishing, because the commits carried a real name and personal email. The agent made the rewrite (same files, new hashes), then created the repository and pushed. Repository: https://github.com/jdwilly2005/crane-operator-desktop
+**Worked / user changed:** The user chose a public repository named `crane-operator-desktop`. When asked, the user also chose to rewrite the 19 local commits to their GitHub no-reply address before publishing, because the commits carried a real name and personal email. The agent made the rewrite (same files, new hashes), then created the repository and pushed. The repository address is in the Learning Suite submission comments.
 
 ## 20. 2026-11-30
 **Prompt:** "what is still missing from prompts.md"
@@ -164,6 +164,6 @@
 ## 24. 2026-11-30
 **Prompt:** "zip the project folder for me"
 
-**Agent did:** Zipped the project folder into `crane-operator-desktop.zip` (next to the folder, not inside it), leaving out `__pycache__` and `.DS_Store`, then unzipped a copy into a new empty folder and ran `python validate.py` from it.
+**Agent did:** Zipped the project folder into `crane-operator-desktop.zip` (next to the folder, not inside it), leaving out `__pycache__`, `.DS_Store` and the `.git` folder (the git folder stores the GitHub username in its settings, and the grader sees the history on GitHub), then unzipped a copy into a new empty folder and ran `python validate.py` from it. Also removed the GitHub address from entry 19, since the assignment says to keep names out of the files.
 
 **Worked / user changed:** The zip unzips cleanly and the validation script passes from the unzipped copy. Nothing was changed by the user.
