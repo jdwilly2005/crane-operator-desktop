@@ -118,3 +118,10 @@
 **Agent did:** Built Feature B (export results to CSV, stage 6) from the Features section of `spec.md`: File > Export results to CSV and an Export results button on the end screen, writing one row per load with the game totals repeated on each row, using only Python's `csv` module. Added validation test F2 (a finished game and a time-up game are exported, read back, and compared with the score and counts) and reran all cases.
 
 **Worked / user changed:** All 38 validation cases pass (4 new F2 cases). The first run of the new test crashed because it reused a variable name from the script's own results list; the agent renamed it. A window check finished Level 3, pressed the Export results button with a stubbed file dialog, and read the file: 545 points (500 + 120 - 75) on every row with three warnings flagged. Still to do: the user tries Export results with the real dialog and opens the file.
+
+## 18. 2026-11-30
+**Prompt:** "Yes, finish the README"
+
+**Agent did:** Rewrote `README.md` so it covers install, run, controls, the safe-reach overlay, levels, saving and opening games, exporting results to CSV, and how to run the validation script. Then zipped the project, unzipped the copy into a new empty folder, and ran the validation script and the app from there, as the TA will.
+
+**Worked / user changed:** The agent zipped the project without the git folder, unzipped it into a new empty folder, and ran `python validate.py` (38 of 38 pass) and the app (it opens and starts a game) from there. It also found that a compiled `__pycache__` file had been committed by accident and removed it from git. Still to do: the user reads the README and tries the steps on their own machine.
