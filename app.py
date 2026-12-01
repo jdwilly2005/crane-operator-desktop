@@ -4,6 +4,7 @@ Run with:  python app.py
 The game rules are in the Game class (no Tkinter code), so validate.py can test them.
 Units: feet (ft), pounds (lb), seconds (s).
 """
+import csv
 import json
 import math
 import os
@@ -418,6 +419,33 @@ def load_game(path):
     return Game.from_dict(data)
 
 
+# ---- Feature B: export results to CSV
+OUTCOME_TEXT = {"win": "win", "tip": "tipped", "time": "time up", None: "in progress"}
+CSV_HEADER = ["Level", "Outcome", "Time limit (s)", "Time left (s)", "Load", "Weight (lb)",
+              "Target radius (ft)", "Target height (ft)", "Status", "Warned (yes/no)",
+              "Off-target releases (this load)", "Loads placed (total)", "Warnings (total)",
+              "Off-target releases (total)", "Final score (points)"]
+
+
+def results_rows(game):
+    """The header and one row per load. The game totals are repeated on every row."""
+    placed, warns, drops = game.counts()
+    rows = []
+    for l in game.loads:
+        rows.append([game.level + 1, OUTCOME_TEXT[game.outcome], game.time_limit, "%.1f" % game.time_left,
+                     l.name, l.w, l.tr, l.th, LOAD_STATUS[l.state], "yes" if l.warned else "no", l.drops,
+                     placed, warns, drops, game.score()])
+    return CSV_HEADER, rows
+
+
+def export_results(game, path):
+    header, rows = results_rows(game)
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(header)
+        w.writerows(rows)
+
+
 # ---------------------------------------------------------------- colors
 SKY, GROUND = "#cfe8fb", "#8a8f94"
 CRANE, CRANE_DARK = "#f2b705", "#b88700"
@@ -475,6 +503,7 @@ class App:
         fm = tk.Menu(menubar, tearoff=0)
         fm.add_command(label="Save game...", accelerator="Ctrl+S", command=self.save_game)
         fm.add_command(label="Open game...", accelerator="Ctrl+O", command=self.open_game)
+        fm.add_command(label="Export results to CSV...", command=self.export_results)
         fm.add_separator()
         fm.add_command(label="Quit", command=self.root.destroy)
         menubar.add_cascade(label="File", menu=fm)
@@ -646,6 +675,7 @@ class App:
         self.btn_next = tk.Button(btns, text="Next level", font=FONT_B, bg=ACCENT, fg="#ffffff",
                                   activebackground=ACCENT, takefocus=0, command=self.next_level)
         tk.Button(btns, text="Restart", font=FONT_B, takefocus=0, command=self.restart).pack(side="right", padx=(8, 0))
+        tk.Button(btns, text="Export results", font=FONT_B, takefocus=0, command=self.export_results).pack(side="right")
         self.btn_next.pack(side="right")
 
     def sync_overlays(self):
@@ -706,6 +736,25 @@ class App:
             messagebox.showerror("Save game", "The game could not be saved.\n\n%s" % ex)
             return
         messagebox.showinfo("Save game", "Game saved to %s." % os.path.basename(path))
+
+    def export_results(self):
+        g = self.game
+        if g.mode == "tipping":
+            messagebox.showinfo("Export results", "The crane is tipping over. Export again when the end screen appears.")
+            return
+        if g.mode == "running":
+            self.toggle_pause()
+        path = filedialog.asksaveasfilename(title="Export results to CSV", defaultextension=".csv",
+                                            initialfile="crane-operator-results.csv",
+                                            filetypes=[("CSV file", "*.csv"), ("All files", "*.*")])
+        if not path:
+            return
+        try:
+            export_results(g, path)
+        except OSError as ex:
+            messagebox.showerror("Export results", "The results could not be exported.\n\n%s" % ex)
+            return
+        messagebox.showinfo("Export results", "Results saved to %s (%d loads)." % (os.path.basename(path), len(g.loads)))
 
     def open_game(self):
         if self.game.mode == "running":

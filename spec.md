@@ -175,7 +175,7 @@ A load released off target with its bottom 40 ft above the ground: `t = sqrt(2 x
 
 ### F. New feature checks
 - F1, save / open: save a game partway through (Level 2, one load placed, one dropped, one on the hook with a warning, 123.4 s left, a score already saved for Level 1), open it, and every saved value (level, time left, radius, hook height, load states, scores) is the same as before saving; opening resumes paused; and ten kinds of bad file (not a game file, wrong version, level 9, radius 999 ft, time left above the limit, a missing load, an unknown load state, two loads on the hook, text where a number goes, not JSON at all) are each rejected with a message.
-- F2, export matches the screen: export results from a finished game, read the `.csv` back with the `csv` module, and the final score, loads placed, warnings and off-target counts equal the end screen.
+- F2, export matches the game: export a finished game (Level 3 won with 52 s left: hand 500 + 52 - 3 x 25 = 477 points, 5 loads placed, 3 warnings, 0 off-target) and a time-up game (Level 1: rebar bundle placed, bucket dropped off target: hand 100 - 50 = 50 points, 1 warning-free placement, 1 off-target), read each `.csv` back with the `csv` module, and the outcome, final score, loads placed, warnings and off-target counts equal the hand values and the end screen's numbers. Also checked: one row per load with the right name, weight and status, the same totals on every row, and units in the column headings.
 
 ## 7. Out of scope
 - Real crane engineering: wind, ground bearing, counterweights, structural checks. The load chart is an example, not from a real crane.
@@ -218,6 +218,8 @@ Floors are every 20 ft (Levels 1 and 3) or every 10 ft (Level 2).
 **Built (stage 5).** File > Save game (Ctrl+S, Cmd+S on a Mac) and File > Open game (Ctrl+O, Cmd+O) use the system file dialogs. The file is plain JSON, so it can be read in any text editor. Saving pauses a running game first. A finished game (end screen or tip-over) cannot be saved. Opening checks every value (ranges, load list, states, at most one load on the hook) before replacing the current game.
 - **Feature B: Export results to CSV.** File > Export results to CSV (or the end-screen button) writes a `.csv` file with one row per load and a header row. Columns: level, outcome (win, tipped or time up), time limit (s), time left (s), load name, weight (lb), target radius (ft), target height (ft), status, warned (yes/no), off-target releases, and the game-level totals repeated on each row (loads placed, warnings, off-target releases, final score in points). The file opens directly in Excel, Numbers or pandas. Column headings carry units.
 
+**Built (stage 6).** File > Export results to CSV and an "Export results" button on the end screen use the system file dialog. A game in progress can also be exported (the outcome column says "in progress", and a running game is paused first). The columns are: Level, Outcome, Time limit (s), Time left (s), Load, Weight (lb), Target radius (ft), Target height (ft), Status, Warned (yes/no), Off-target releases (this load), Loads placed (total), Warnings (total), Off-target releases (total), Final score (points).
+
 ## Build stages
 Build one stage at a time, run the validation cases, and commit before the next. Build only the stage asked for.
 
@@ -233,7 +235,7 @@ Build one stage at a time, run the validation cases, and commit before the next.
 After every stage, rerun `validate.py` and report any change.
 
 ## Validation results
-Latest run: after Save / Open (2026-11-30), with `python validate.py`, which tests the same `Game` class the app uses. Expected values are hand calculations from the load chart in Section 3 (tests A to D, hand values carried over from the web app spec; the Level 2 and 3 scores in G and the reaches in H are the hand values from the Features section) or properties that need no hand value (E1, E2, the green-never-beyond-safe check in H, and the save / open round trip in F1).
+Latest run: after the CSV export (2026-11-30), with `python validate.py`, which tests the same `Game` class the app uses. Expected values are hand calculations from the load chart in Section 3 (tests A to D, hand values carried over from the web app spec; the Level 2 and 3 scores in G, the reaches in H, and the scores in F2 are hand values worked from the score formula) or properties that need no hand value (E1, E2, the green-never-beyond-safe check in H, the save / open round trip in F1, and the CSV matching the game in F2).
 
 | Test | Expected (source) | Actual | Pass? |
 |---|---|---|---|
@@ -271,9 +273,12 @@ Latest run: after Save / Open (2026-11-30), with `python validate.py`, which tes
 | F1: the saved game is a real mid-game state | 1 placed, 1 dropped, 1 on hook, 1 warning; score 100 - 25 - 50 = 25 (hand) | 1 placed, 1 drops, Generator on hook, 1 warnings; score 25 | Pass |
 | F1: opening resumes paused | mode paused | mode paused | Pass |
 | F1: bad files are rejected | all 11 bad files raise a message | 11 of 11 rejected | Pass |
+| F2: export of a won game | 5 rows; win; score 477; 5 placed; 3 warnings; 0 off-target (hand) | 5 rows; win; score 477; 5 placed; 3 warnings; 0 off-target | Pass |
+| F2: one row per load, totals repeated | load names, weights and status match; 3 loads warned; same totals on every row | match | Pass |
+| F2: export of a time-up game | time up; score 50; 1 placed; 0 warnings; 1 off-target; dropped bucket (hand) | time up; score 50; 1 placed; 0 warnings; 1 off-target (rows add to 1); bucket Dropped | Pass |
+| F2: units in the column headings | (lb), (ft), (s) and (points) in the headings | found | Pass |
 
-34 of 34 cases pass. The 16 cases in A to E also passed on the stage 2 build, the 22 cases through G after Levels, and the 30 cases through H after the overlay.
+38 of 38 cases pass. The 16 cases in A to E also passed on the stage 2 build, the 22 cases through G after Levels, the 30 cases through H after the overlay, and the 34 cases through F1 after Save / Open.
 
 **Confirmed by the user in the app (2026-11-30):** test B1. With the steel beam on the hook and the trolley set to 74 ft, the user checked the details panel and the warning banner, and the result matched the hand value (92.3%, warning, no tip). The user ran this themselves; the agent did not.
 
-Tests F1 (save / open) and F2 (CSV export) are added with their features.

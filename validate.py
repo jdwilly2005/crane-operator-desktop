@@ -230,6 +230,70 @@ except ValueError:
 record("F1: bad files are rejected", "all %d bad files raise a message" % (len(bad_files) + 1),
        "%d of %d rejected" % (len(rejected), len(bad_files) + 1), len(rejected) == len(bad_files) + 1)
 
+# ---- F2. CSV export matches the screen
+import csv
+
+
+def read_csv(game):
+    out = os.path.join(tempfile.mkdtemp(), "results.csv")
+    app.export_results(game, out)
+    with open(out, newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def place_all(g, left):
+    g.start()
+    g.time_left = float(left)
+    for l in g.loads:
+        g.r, g.h = float(l.sr), float(l.ht)
+        l.bottom = 0.0
+        g.after_move()
+        g.pick_up()
+        g.set_radius(l.tr)
+        g.h = l.th + l.ht
+        g.after_move()
+        g.release()
+
+
+# A finished win: Level 3 with 52 s left (hand: 500 + 52 - 75 = 477, three warnings)
+g = app.Game(2)
+place_all(g, 52)
+crows = read_csv(g)
+got = (len(crows), crows[0]["Outcome"], crows[0]["Final score (points)"], crows[0]["Loads placed (total)"],
+       crows[0]["Warnings (total)"], crows[0]["Off-target releases (total)"])
+want = (5, "win", "477", "5", "3", "0")
+record("F2: export of a won game", "5 rows; win; score 477; 5 placed; 3 warnings; 0 off-target (hand)",
+       "%d rows; %s; score %s; %s placed; %s warnings; %s off-target" % got, got == want)
+same_totals = all(r["Final score (points)"] == crows[0]["Final score (points)"] for r in crows)
+loads_ok = [r["Load"] for r in crows] == [l.name for l in g.loads] and \
+           [int(r["Weight (lb)"]) for r in crows] == [l.w for l in g.loads] and all(r["Status"] == "Placed" for r in crows)
+warned_ok = sum(r["Warned (yes/no)"] == "yes" for r in crows) == 3
+record("F2: one row per load, totals repeated", "load names, weights and status match; 3 loads warned; same totals on every row",
+       "match" if (same_totals and loads_ok and warned_ok) else "differs", same_totals and loads_ok and warned_ok)
+
+# A time-up game: place the rebar bundle, drop the bucket off target (hand: 100 - 50 = 50 points)
+g = app.Game(0)
+g.start()
+l1, l2 = g.loads[0], g.loads[1]
+g.r, g.h = float(l1.sr), float(l1.ht); l1.bottom = 0.0; g.after_move(); g.pick_up()
+g.set_radius(l1.tr); g.h = l1.th + l1.ht; g.after_move(); g.release()
+g.r, g.h = float(l2.sr), float(l2.ht); l2.bottom = 0.0; g.after_move(); g.pick_up()
+g.set_radius(60.0); g.h = 30.0; g.after_move(); g.release()
+while l2.state == "falling":
+    g.update(0.01, set(), False)
+g.time_left = 0.0
+g.end_game("time")
+crows = read_csv(g)
+got = (crows[0]["Outcome"], crows[0]["Final score (points)"], crows[0]["Loads placed (total)"],
+       crows[0]["Warnings (total)"], crows[0]["Off-target releases (total)"],
+       sum(int(r["Off-target releases (this load)"]) for r in crows), crows[1]["Status"])
+want = ("time up", "50", "1", "0", "1", 1, "Dropped")
+record("F2: export of a time-up game", "time up; score 50; 1 placed; 0 warnings; 1 off-target; dropped bucket (hand)",
+       "%s; score %s; %s placed; %s warnings; %s off-target (rows add to %d); bucket %s" % got, got == want)
+record("F2: units in the column headings", "(lb), (ft), (s) and (points) in the headings",
+       "found" if all(u in " ".join(crows[0].keys()) for u in ("(lb)", "(ft)", "(s)", "(points)")) else "missing",
+       all(u in " ".join(crows[0].keys()) for u in ("(lb)", "(ft)", "(s)", "(points)")))
+
 # ---- results
 print("| Test | Expected (source) | Actual | Pass? |")
 print("|---|---|---|---|")
