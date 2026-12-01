@@ -125,3 +125,10 @@
 **Agent did:** Rewrote `README.md` so it covers install, run, controls, the safe-reach overlay, levels, saving and opening games, exporting results to CSV, and how to run the validation script. Then zipped the project, unzipped the copy into a new empty folder, and ran the validation script and the app from there, as the TA will.
 
 **Worked / user changed:** The agent zipped the project without the git folder, unzipped it into a new empty folder, and ran `python validate.py` (38 of 38 pass) and the app (it opens and starts a game) from there. It also found that a compiled `__pycache__` file had been committed by accident and removed it from git. Still to do: the user reads the README and tries the steps on their own machine.
+
+## 19. 2026-11-30
+**Prompt:** "Yes, push to GitHub"
+
+**Agent did:** Checked whether the GitHub CLI is signed in and whether the repository already has a remote, then asked the user how to name and share the new repository before publishing anything.
+
+**Worked / user changed:** (to be filled in)
