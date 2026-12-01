@@ -55,3 +55,10 @@
 **Agent did:** Built the Levels feature (stage 3) from the Features section of `spec.md`: level data for three levels, a level drop-down on the title card that also sets that level's time limit, a "Next level" button after a win, and a total score across the levels won. Added validation test G (every target is reachable, and scripted full runs of Levels 2 and 3 match the score formula) and reran all cases.
 
 **Worked / user changed:** The 22 validation cases pass (16 earlier cases plus the new Level checks). A scripted run through all three levels in the window found a real bug from stage 1: winning by pressing Space never showed the end screen, because the window only noticed a mode change inside its timer. The agent fixed it so the timer checks the mode every tick. Still to do: the user plays Levels 2 and 3.
+
+## 9. 2026-11-30
+**Prompt:** "I'm not seeing the levels selection from a title card, do i need to restart the app?"
+
+**Agent did:** Explained that a running Python app does not pick up code changes, so the window has to be closed and `python3 app.py` run again.
+
+**Worked / user changed:** (to be filled in after the user restarts the app)
