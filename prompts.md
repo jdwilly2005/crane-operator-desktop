@@ -62,3 +62,10 @@
 **Agent did:** Explained that a running Python app does not pick up code changes, so the window has to be closed and `python3 app.py` run again.
 
 **Worked / user changed:** (to be filled in after the user restarts the app)
+
+## 10. 2026-11-30
+**Prompt:** "ok, level selection is working from the title card"
+
+**Agent did:** Recorded that the Level drop-down works after a restart.
+
+**Worked / user changed:** The user confirmed in the app that level selection works from the title card. The old window had only been running the earlier code.
