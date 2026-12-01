@@ -227,8 +227,29 @@ Build one stage at a time, run the validation cases, and commit before the next.
 After every stage, rerun `validate.py` and report any change.
 
 ## Validation results
-To be filled in from the agent's run of `validate.py` after Stage 2.
+Run on the stage 2 build (2026-11-30) with `python validate.py`, which tests the same `Game` class the app uses. Expected values are hand calculations from the load chart in Section 3 (tests A to D, hand values carried over from the web app spec) or properties that need no hand value (E1, E2). Utilization is shown to 2 decimals, as in the app's details panel.
 
 | Test | Expected (source) | Actual | Pass? |
 |---|---|---|---|
-| (pending) | | | |
+| A: 74 ft | 13,000 lb (hand, load chart) | 13,000 lb | Pass |
+| A: 76 ft | 9,000 lb (hand, load chart) | 9,000 lb | Pass |
+| A: 100 ft | 9,000 lb (hand, load chart) | 9,000 lb | Pass |
+| A: 75.0 ft | 13,000 lb (hand, load chart) | 13,000 lb | Pass |
+| A: 75.1 ft | 9,000 lb (hand, load chart) | 9,000 lb | Pass |
+| B1: beam at 74 ft | 92.3% (hand), warning | 92.31%, warning | Pass |
+| B2: beam at 76 ft | 133.3% (hand), tip | 133.33%, tip | Pass |
+| B3: bucket at 100 ft | 88.9% (hand), none | 88.89%, none | Pass |
+| B4: bucket at 101 ft | 114.3% (hand), tip | 114.29%, tip | Pass |
+| B5: beam at 75.0 ft | 92.3% (hand), warning | 92.31%, warning | Pass |
+| B6: beam at 75.1 ft | 133.3% (hand), tip | 133.33%, tip | Pass |
+| C: pick up from 75.4 ft | 133.3% (hand), tip at pick-up | 133.33%, tip | Pass |
+| C: pick up from 74.0 ft | 92.3% (hand), warning at pick-up | 92.31%, warning | Pass |
+| D: fall time, 40 ft | 1.58 s (hand: sqrt(2x40/32.2) = 1.576 s) | 40.0 ft, 1.58 s | Pass |
+| E1: capacity never increases with radius | C(r2) <= C(r1) for every r1 < r2 (1,301 radii) | 0 violations | Pass |
+| E2: doubling the load doubles utilization | u(2W) = 2 x u(W) at 60, 90, 120 ft | 60 ft: 61.54% -> 123.08%; 90 ft: 88.89% -> 177.78%; 120 ft: 114.29% -> 228.57% | Pass |
+
+16 of 16 cases pass. Cases A, B and C use hand values, D uses the free-fall formula, and E1 and E2 are the property checks (monotonic capacity and proportionality).
+
+**Confirmed by the user in the app:** (pending) the user sets the trolley to 74 ft with the steel beam on the hook and checks that the details panel shows 92.31 % and the warning banner appears (test B1).
+
+Tests F1 (save / open) and F2 (CSV export) are added with their features.

@@ -41,3 +41,10 @@
 **Agent did:** Looked at the screenshot and found two cut-off texts in the job list ("Concrete bucke" and the "Target (ft out, ft high)" heading). Widened the job list columns and shortened the "Dropped (pick up again)" status to "Dropped".
 
 **Worked / user changed:** The app opens and the scene, readouts, load chart and job list show correctly. The user has not yet played a full game or checked the beam at 74 ft.
+
+## 7. 2026-11-30
+**Prompt:** "Yes, build stage 2"
+
+**Agent did:** Built stage 2 (validation) from the Build stages section of `spec.md`: `validate.py` runs Section 6 tests A, B1 to B6, C, D and the two property checks E1 and E2 against the same `Game` class the app uses, prints a results table, and exits with an error if any test fails. Pasted the results into the Validation results section of `spec.md`.
+
+**Worked / user changed:** All 16 cases passed on the first run. To check the script can fail, the agent changed the 75 ft capacity in a scratch copy and 5 cases failed as expected. Still to do: the user confirms one case (B1) in the app.
