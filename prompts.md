@@ -138,4 +138,4 @@
 
 **Agent did:** Searched `prompts.md` for entries that still have placeholder text or say the user has yet to test something, and listed them for the user.
 
-**Worked / user changed:** The agent found 5 entries with placeholder text and 6 more that still say the user has to test something (see the list in the reply), and also noted that two entries (4 and 6) were not flagged by the search for the same reason. The user is to fill these in from what they actually saw.
+**Worked / user changed:** The agent found 5 entries with placeholder text (2, 3, 5, 9, 11) and 6 more that still say the user has to test something (4, 6, 7, 8, 16, 17, 18, counting entry 4, which the search missed because of its wording). The user is to fill these in from what they actually saw.
