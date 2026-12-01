@@ -45,6 +45,19 @@ LEVELS = [
         {"id": 3, "name": "Steel beam",      "w": 12000, "wd": 20, "ht": 2, "sr": 58, "tr": 75,  "th": 80, "color": "#6d7f91"},
         {"id": 4, "name": "Precast panel",   "w": 6000,  "wd": 10, "ht": 8, "sr": 41, "tr": 125, "th": 40, "color": "#b9b3a7"},
     ]},
+    {"time": 150, "building": {"x0": 70, "x1": 150, "height": 110, "spacing": 10}, "loads": [
+        {"id": 1, "name": "Pipe bundle",   "w": 4500,  "wd": 12, "ht": 2, "sr": 24, "tr": 110, "th": 50,  "color": "#4f8f8b"},
+        {"id": 2, "name": "Generator",     "w": 9000,  "wd": 6,  "ht": 5, "sr": 36, "tr": 90,  "th": 60,  "color": "#c0392b"},
+        {"id": 3, "name": "Window pallet", "w": 2500,  "wd": 8,  "ht": 6, "sr": 46, "tr": 140, "th": 90,  "color": "#7fb3d5"},
+        {"id": 4, "name": "Steel column",  "w": 11000, "wd": 14, "ht": 2, "sr": 61, "tr": 70,  "th": 100, "color": "#5d6d7e"},
+    ]},
+    {"time": 120, "building": {"x0": 72, "x1": 150, "height": 120, "spacing": 20}, "loads": [
+        {"id": 1, "name": "HVAC unit",       "w": 13000, "wd": 6,  "ht": 6, "sr": 21, "tr": 75,  "th": 120, "color": "#8e9aa6"},
+        {"id": 2, "name": "Concrete bucket", "w": 8000,  "wd": 5,  "ht": 5, "sr": 28, "tr": 100, "th": 40,  "color": "#d9822b"},
+        {"id": 3, "name": "Precast panel",   "w": 6000,  "wd": 10, "ht": 8, "sr": 37, "tr": 125, "th": 80,  "color": "#b9b3a7"},
+        {"id": 4, "name": "Curtain wall",    "w": 5000,  "wd": 5,  "ht": 8, "sr": 46, "tr": 150, "th": 100, "color": "#85c1e9"},
+        {"id": 5, "name": "Steel beam",      "w": 12000, "wd": 20, "ht": 2, "sr": 60, "tr": 75,  "th": 100, "color": "#6d7f91"},
+    ]},
 ]
 
 
@@ -68,7 +81,17 @@ class Game:
 
     def __init__(self, level=0):
         self.level = level
+        self.level_scores = [None] * len(LEVELS)    # final score of each level won, kept across restarts
         self.reset()
+
+    def set_level(self, i):
+        self.level = i
+        self.reset()
+
+    def won_total(self):
+        """(numbers of the levels won, total of their scores)"""
+        won = [i + 1 for i, v in enumerate(self.level_scores) if v is not None]
+        return won, sum(v for v in self.level_scores if v is not None)
 
     # ----- setup
     def reset(self):
@@ -232,6 +255,8 @@ class Game:
     def end_game(self, outcome):
         self.outcome = outcome
         self.bonus = int(math.floor(self.time_left)) * PTS_SECOND if outcome == "win" else 0
+        if outcome == "win":
+            self.level_scores[self.level] = self.score()
         self.mode = "end"
 
     def toggle_pause(self):
@@ -303,6 +328,7 @@ class App:
         self.last = None
         self.toasts = []              # (text, kind, expiry time)
         self.jobs_cache = None
+        self.shown_mode = "title"
         self.build_top()
         self.build_body()
         self.build_overlays()
@@ -415,6 +441,14 @@ class App:
             row.pack(anchor="w")
             tk.Label(row, text=k, font=("Courier", 12, "bold"), bg="#ffffff", width=22, anchor="w").pack(side="left")
             tk.Label(row, text=t, font=FONT, bg="#ffffff").pack(side="left")
+        lvl = tk.Frame(self.ov_title, bg="#ffffff")
+        lvl.pack(anchor="w", pady=(10, 0))
+        tk.Label(lvl, text="Level", font=FONT, bg="#ffffff").pack(side="left")
+        self.level_var = tk.StringVar(value="Level 1")
+        self.level_box = ttk.Combobox(lvl, textvariable=self.level_var, state="readonly", width=8, font=FONT,
+                                      values=["Level %d" % (i + 1) for i in range(len(LEVELS))])
+        self.level_box.pack(side="left", padx=8)
+        self.level_box.bind("<<ComboboxSelected>>", self.on_level)
         lim = tk.Frame(self.ov_title, bg="#ffffff")
         lim.pack(anchor="w", pady=10)
         tk.Label(lim, text="Time limit (s)", font=FONT, bg="#ffffff").pack(side="left")
@@ -436,10 +470,15 @@ class App:
         self.end_msg.pack(anchor="w", pady=6)
         self.end_table = tk.Frame(self.ov_end, bg="#ffffff")
         self.end_table.pack(fill="x", pady=6)
-        tk.Button(self.ov_end, text="Restart", font=FONT_B, takefocus=0, command=self.restart).pack(anchor="w")
+        btns = tk.Frame(self.ov_end, bg="#ffffff")
+        btns.pack(anchor="w")
+        self.btn_next = tk.Button(btns, text="Next level", font=FONT_B, bg=ACCENT, fg="#ffffff",
+                                  activebackground=ACCENT, takefocus=0, command=self.next_level)
+        tk.Button(btns, text="Restart", font=FONT_B, takefocus=0, command=self.restart).pack(side="right", padx=(8, 0))
+        self.btn_next.pack(side="right")
 
     def sync_overlays(self):
-        m = self.game.mode
+        m = self.shown_mode = self.game.mode
         for name, frame in (("title", self.ov_title), ("paused", self.ov_pause), ("end", self.ov_end)):
             if m == name:
                 frame.place(relx=0.5, rely=0.5, anchor="center")
@@ -457,10 +496,25 @@ class App:
     def restart(self):
         self.root.focus_set()
         self.held.clear()
-        self.toasts = []
         self.game.reset()
+        self.show_level()
+
+    def show_level(self):
+        self.toasts = []
+        self.held.clear()
+        self.level_var.set("Level %d" % (self.game.level + 1))
         self.limit_var.set(str(self.game.time_limit))
         self.sync_overlays()
+
+    def on_level(self, _e=None):
+        self.game.set_level(int(self.level_var.get().split()[1]) - 1)
+        self.show_level()
+        self.root.focus_set()
+
+    def next_level(self):
+        self.root.focus_set()
+        self.game.set_level(self.game.level + 1)
+        self.show_level()
 
     def toggle_pause(self):
         self.root.focus_set()
@@ -531,9 +585,8 @@ class App:
         dt = 0.0 if self.last is None else min(now - self.last, 0.1)
         self.last = now
         g = self.game
-        before = g.mode
         g.update(dt, self.held, self.shift)
-        if g.mode != before:
+        if g.mode != self.shown_mode:       # the mode can also change from a key press (win, tip-over)
             self.held.clear()
             if g.mode == "end":
                 self.fill_end()
@@ -567,10 +620,20 @@ class App:
             ("Off-target releases (%d x %d points)" % (drops, PEN_DROP), ("-" if drops else "") + "%s points" % num(drops * PEN_DROP)),
             ("Final score", "%s points" % num(g.score())),
         ]
+        won, total = g.won_total()
+        if won:
+            rows.append(("Total across levels won (level%s %s)" % ("s" if len(won) > 1 else "", ", ".join(map(str, won))),
+                         "%s points" % num(total)))
+        if o == "win" and g.level < len(LEVELS) - 1:
+            self.btn_next.pack(side="right")
+        else:
+            self.btn_next.pack_forget()
+        if o == "win" and g.level == len(LEVELS) - 1:
+            self.end_msg.config(text="You finished every level.")
         for w in self.end_table.winfo_children():
             w.destroy()
         for i, (a, b) in enumerate(rows):
-            f = FONT_B if i == len(rows) - 1 else FONT
+            f = FONT_B if rows[i][0] == "Final score" or rows[i][0].startswith("Total") else FONT
             tk.Label(self.end_table, text=a, font=f, bg="#ffffff", anchor="w").grid(row=i, column=0, sticky="w")
             tk.Label(self.end_table, text=b, font=f, bg="#ffffff", anchor="e").grid(row=i, column=1, sticky="e", padx=(20, 0))
         self.end_table.columnconfigure(0, weight=1)
@@ -727,7 +790,7 @@ class App:
     def update_panels(self, st):
         g = self.game
         cls = st["cls"]
-        self.v_level.set("1")
+        self.v_level.set(str(g.level + 1))
         self.v_time.set(clock(g.time_left))
         self.v_score.set(num(g.score()))
         self.rv["radius"].config(text="%s ft" % num(g.r, 1))

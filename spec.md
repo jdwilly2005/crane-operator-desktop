@@ -208,6 +208,8 @@ A load released off target with its bottom 40 ft above the ground: `t = sqrt(2 x
 
 Floors are every 20 ft (Levels 1 and 3) or every 10 ft (Level 2).
 
+**Built (stage 3).** The title card has a Level drop-down that also sets that level's time limit, the top bar shows the level, the end screen has a "Next level" button after a win (not after Level 3), and the end screen lists the total across levels won. Restarting keeps the scores of levels already won. Validation test G checks that every target is reachable and on a floor, and that scripted full runs of Levels 2 and 3 score 476 and 477 points as worked by hand.
+
 ### New in the desktop version (the two added features)
 - **Feature A: Save and open game files.** File > Save game writes the current game to a `.json` file: level, time limit and time left, trolley radius, hook height, which load is on the hook, each load's position, state, warning flag and drop count, and the scores of levels already won. File > Open game reads it back and resumes paused. A file that is not a valid game file is rejected with a message and the current game is kept.
 - **Feature B: Export results to CSV.** File > Export results to CSV (or the end-screen button) writes a `.csv` file with one row per load and a header row. Columns: level, outcome (win, tipped or time up), time limit (s), time left (s), load name, weight (lb), target radius (ft), target height (ft), status, warned (yes/no), off-target releases, and the game-level totals repeated on each row (loads placed, warnings, off-target releases, final score in points). The file opens directly in Excel, Numbers or pandas. Column headings carry units.
@@ -227,7 +229,7 @@ Build one stage at a time, run the validation cases, and commit before the next.
 After every stage, rerun `validate.py` and report any change.
 
 ## Validation results
-Run on the stage 2 build (2026-11-30) with `python validate.py`, which tests the same `Game` class the app uses. Expected values are hand calculations from the load chart in Section 3 (tests A to D, hand values carried over from the web app spec) or properties that need no hand value (E1, E2). Utilization is shown to 2 decimals, as in the app's details panel.
+Latest run: after the Levels feature (2026-11-30), with `python validate.py`, which tests the same `Game` class the app uses. Expected values are hand calculations from the load chart in Section 3 (tests A to D, hand values carried over from the web app spec; the Level 2 and 3 scores in G are the hand values from the Features section) or properties that need no hand value (E1, E2). Utilization is shown to 2 decimals, as in the app's details panel.
 
 | Test | Expected (source) | Actual | Pass? |
 |---|---|---|---|
@@ -247,8 +249,14 @@ Run on the stage 2 build (2026-11-30) with `python validate.py`, which tests the
 | D: fall time, 40 ft | 1.58 s (hand: sqrt(2x40/32.2) = 1.576 s) | 40.0 ft, 1.58 s | Pass |
 | E1: capacity never increases with radius | C(r2) <= C(r1) for every r1 < r2 (1,301 radii) | 0 violations | Pass |
 | E2: doubling the load doubles utilization | u(2W) = 2 x u(W) at 60, 90, 120 ft | 60 ft: 61.54% -> 123.08%; 90 ft: 88.89% -> 177.78%; 120 ft: 114.29% -> 228.57% | Pass |
+| G: Level 1 targets reachable | u <= 100% at every target, every target on a floor | highest u = 92.3% (Steel beam), on floors: yes | Pass |
+| G: Level 2 targets reachable | u <= 100% at every target, every target on a floor | highest u = 100.0% (Generator), on floors: yes | Pass |
+| G: Level 3 targets reachable | u <= 100% at every target, every target on a floor | highest u = 100.0% (HVAC unit), on floors: yes | Pass |
+| G: Level 2 full run, 101 s left | 4 x 100 + 101 - 1 x 25 = 476 points (hand) | 476 points, 1 warnings, mode end | Pass |
+| G: Level 3 full run, 52 s left | 5 x 100 + 52 - 3 x 25 = 477 points (hand) | 477 points, 3 warnings, mode end | Pass |
+| G: total across levels won | Level 3 only: 477 points | 477 points (levels [3]) | Pass |
 
-16 of 16 cases pass. Cases A, B and C use hand values, D uses the free-fall formula, and E1 and E2 are the property checks (monotonic capacity and proportionality).
+22 of 22 cases pass. The same 16 cases (A to E) also passed on the stage 2 build before Levels was added.
 
 **Confirmed by the user in the app:** (pending) the user sets the trolley to 74 ft with the steel beam on the hook and checks that the details panel shows 92.31 % and the warning banner appears (test B1).
 

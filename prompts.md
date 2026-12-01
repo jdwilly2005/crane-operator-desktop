@@ -48,3 +48,10 @@
 **Agent did:** Built stage 2 (validation) from the Build stages section of `spec.md`: `validate.py` runs Section 6 tests A, B1 to B6, C, D and the two property checks E1 and E2 against the same `Game` class the app uses, prints a results table, and exits with an error if any test fails. Pasted the results into the Validation results section of `spec.md`.
 
 **Worked / user changed:** All 16 cases passed on the first run. To check the script can fail, the agent changed the 75 ft capacity in a scratch copy and 5 cases failed as expected. Still to do: the user confirms one case (B1) in the app.
+
+## 8. 2026-11-30
+**Prompt:** "Yes, build Levels"
+
+**Agent did:** Built the Levels feature (stage 3) from the Features section of `spec.md`: level data for three levels, a level drop-down on the title card that also sets that level's time limit, a "Next level" button after a win, and a total score across the levels won. Added validation test G (every target is reachable, and scripted full runs of Levels 2 and 3 match the score formula) and reran all cases.
+
+**Worked / user changed:** The 22 validation cases pass (16 earlier cases plus the new Level checks). A scripted run through all three levels in the window found a real bug from stage 1: winning by pressing Space never showed the end screen, because the window only noticed a mode change inside its timer. The agent fixed it so the timer checks the mode every tick. Still to do: the user plays Levels 2 and 3.

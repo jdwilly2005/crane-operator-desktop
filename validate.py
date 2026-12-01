@@ -108,6 +108,40 @@ for r in (60.0, 90.0, 120.0):
 record("E2: doubling the load doubles utilization", "u(2W) = 2 x u(W) at 60, 90, 120 ft",
        "; ".join(parts), ok)
 
+# ---- G. Levels: every target is reachable, and a scripted full run matches the score formula
+for li in range(len(app.LEVELS)):
+    g = app.Game(li)
+    worst = max((l.w / app.capacity(l.tr), l.name) for l in g.loads)
+    on_floor = all(l.th in g.bld["floors"] for l in g.loads)
+    record("G: Level %d targets reachable" % (li + 1), "u <= 100% at every target, every target on a floor",
+           "highest u = %.1f%% (%s), on floors: %s" % (worst[0] * 100, worst[1], "yes" if on_floor else "no"),
+           worst[0] <= 1.0 and on_floor)
+
+# Hand: warnings = loads whose u is 90% to 100% at the start or target radius (levels 2 and 3 from spec.md)
+for li, left, warns_hand in ((1, 101, 1), (2, 52, 3)):
+    g = app.Game(li)
+    g.start()
+    g.time_left = float(left)
+    for l in g.loads:
+        g.r, g.h = float(l.sr), float(l.ht)
+        l.bottom = 0.0
+        g.after_move()
+        g.pick_up()
+        g.set_radius(l.tr)
+        g.h = l.th + l.ht
+        g.after_move()
+        g.release()
+    placed, warns, drops = g.counts()
+    hand = len(g.loads) * 100 + left - 25 * warns_hand
+    record("G: Level %d full run, %d s left" % (li + 1, left),
+           "%d x 100 + %d - %d x 25 = %d points (hand)" % (len(g.loads), left, warns_hand, hand),
+           "%d points, %d warnings, mode %s" % (g.score(), warns, g.mode),
+           g.score() == hand and warns == warns_hand and g.mode == "end" and g.outcome == "win")
+    if li == 2:
+        won, total = g.won_total()
+        record("G: total across levels won", "Level 3 only: 477 points", "%d points (levels %s)" % (total, won),
+               total == hand)
+
 # ---- results
 print("| Test | Expected (source) | Actual | Pass? |")
 print("|---|---|---|---|")
