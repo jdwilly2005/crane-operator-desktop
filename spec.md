@@ -258,6 +258,6 @@ Latest run: after the Levels feature (2026-11-30), with `python validate.py`, wh
 
 22 of 22 cases pass. The same 16 cases (A to E) also passed on the stage 2 build before Levels was added.
 
-**Confirmed by the user in the app:** (pending) the user sets the trolley to 74 ft with the steel beam on the hook and checks that the details panel shows 92.31 % and the warning banner appears (test B1).
+**Confirmed by the user in the app (2026-11-30):** test B1. With the steel beam on the hook and the trolley set to 74 ft, the user checked the details panel and the warning banner, and the result matched the hand value (92.3%, warning, no tip). The user ran this themselves; the agent did not.
 
 Tests F1 (save / open) and F2 (CSV export) are added with their features.

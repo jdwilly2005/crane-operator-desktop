@@ -82,4 +82,11 @@
 
 **Agent did:** Found a layout problem: the "Show details" box is at the bottom of the right column, and when opened it grows below the bottom edge of the window, so the "Set trolley radius" box is off screen. Made the right column scrollable (scroll bar and mouse wheel) and scroll down automatically when "Show details" is opened.
 
-**Worked / user changed:** (to be filled in after the user tries it)
+**Worked / user changed:** The user reopened the app and the set-radius box was reachable (see entry 13).
+
+## 13. 2026-11-30
+**Prompt:** "test was successful"
+
+**Agent did:** Recorded the user's in-app confirmation of test B1 in the Validation results section of `spec.md`.
+
+**Worked / user changed:** The user ran test B1 in the app themselves (steel beam on the hook, trolley set to 74 ft) and it passed.
