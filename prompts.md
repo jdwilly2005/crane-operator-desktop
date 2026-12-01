@@ -132,3 +132,10 @@
 **Agent did:** Checked whether the GitHub CLI is signed in and whether the repository already has a remote, then asked the user how to name and share the new repository before publishing anything.
 
 **Worked / user changed:** The user chose a public repository named `crane-operator-desktop`. When asked, the user also chose to rewrite the 19 local commits to their GitHub no-reply address before publishing, because the commits carried a real name and personal email. The agent made the rewrite (same files, new hashes), then created the repository and pushed. Repository: https://github.com/jdwilly2005/crane-operator-desktop
+
+## 20. 2026-11-30
+**Prompt:** "what is still missing from prompts.md"
+
+**Agent did:** Searched `prompts.md` for entries that still have placeholder text or say the user has yet to test something, and listed them for the user.
+
+**Worked / user changed:** The agent found 5 entries with placeholder text and 6 more that still say the user has to test something (see the list in the reply), and also noted that two entries (4 and 6) were not flagged by the search for the same reason. The user is to fill these in from what they actually saw.
