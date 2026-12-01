@@ -360,8 +360,19 @@ class App:
         r.columnconfigure(0, weight=1)
         self.scene = tk.Canvas(r, bg=SKY, highlightthickness=0, width=760, height=620)
         self.scene.grid(row=1, column=0, sticky="nsew", padx=(12, 6), pady=12)
-        side = tk.Frame(r)
-        side.grid(row=1, column=1, sticky="ns", padx=(6, 12), pady=12)
+        # The right column is scrollable, so "Show details" never falls off the bottom of the window
+        holder = tk.Frame(r)
+        holder.grid(row=1, column=1, sticky="ns", padx=(6, 12), pady=12)
+        self.side_canvas = tk.Canvas(holder, highlightthickness=0, width=380)
+        bar = ttk.Scrollbar(holder, orient="vertical", command=self.side_canvas.yview)
+        self.side_canvas.configure(yscrollcommand=bar.set)
+        bar.pack(side="right", fill="y")
+        self.side_canvas.pack(side="left", fill="y", expand=True)
+        side = tk.Frame(self.side_canvas)
+        self.side_canvas.create_window((0, 0), window=side, anchor="nw")
+        side.bind("<Configure>", self.on_side_resize)
+        self.side_inner = side
+        self.root.bind_all("<MouseWheel>", self.on_wheel)
 
         # readouts
         ro = tk.LabelFrame(side, text="Readouts", font=FONT_B, padx=8, pady=4)
@@ -419,11 +430,23 @@ class App:
         tk.Label(self.details, text="Testing aid for validation: moves the trolley to an exact radius (20 to 150 ft).",
                  font=("Helvetica", 10), fg=MUTED, wraplength=340, justify="left").grid(row=8, column=0, columnspan=2, sticky="w")
 
+    def on_side_resize(self, _e=None):
+        c = self.side_canvas
+        c.configure(scrollregion=c.bbox("all"), width=self.side_inner.winfo_reqwidth())
+
+    def on_wheel(self, e):
+        step = -int(e.delta / 120) if abs(e.delta) >= 120 else (-1 if e.delta > 0 else 1)
+        self.side_canvas.yview_scroll(step, "units")
+
     def toggle_details(self):
         if self.show_details.get():
             self.details.pack(fill="x")
+            self.root.update_idletasks()
+            self.side_canvas.yview_moveto(1.0)       # show the new rows
         else:
             self.details.pack_forget()
+            self.root.update_idletasks()
+            self.side_canvas.yview_moveto(0.0)
 
     def build_overlays(self):
         def card(parent_title):

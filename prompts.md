@@ -76,3 +76,10 @@
 **Agent did:** Waited and did not build the safe-reach overlay. Gave the user the steps for the in-app checks.
 
 **Worked / user changed:** (to be filled in after the user reports the results)
+
+## 12. 2026-11-30
+**Prompt:** "Type 74 in "Set trolley radius (ft)" and press Return. I'm not seeing this, is there somewhere i should be looking?"
+
+**Agent did:** Found a layout problem: the "Show details" box is at the bottom of the right column, and when opened it grows below the bottom edge of the window, so the "Set trolley radius" box is off screen. Made the right column scrollable (scroll bar and mouse wheel) and scroll down automatically when "Show details" is opened.
+
+**Worked / user changed:** (to be filled in after the user tries it)
