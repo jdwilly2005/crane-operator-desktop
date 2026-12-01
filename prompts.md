@@ -69,3 +69,10 @@
 **Agent did:** Recorded that the Level drop-down works after a restart.
 
 **Worked / user changed:** The user confirmed in the app that level selection works from the title card. The old window had only been running the earlier code.
+
+## 11. 2026-11-30
+**Prompt:** "Test first"
+
+**Agent did:** Waited and did not build the safe-reach overlay. Gave the user the steps for the in-app checks.
+
+**Worked / user changed:** (to be filled in after the user reports the results)
