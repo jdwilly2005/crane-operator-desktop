@@ -96,4 +96,11 @@
 
 **Agent did:** Built the safe-reach overlay (stage 4) from the Features section of `spec.md`: while a load is on the hook, a strip above the jib is green up to the green reach, amber to the safe reach and red beyond, with a "Safe reach: N ft" label; the load chart gets a dotted vertical line at the safe reach; and the details panel lists the green and safe reach. Added validation test H (reach values worked by hand for six loads, plus a green-never-above-safe check) and reran all cases.
 
-**Worked / user changed:** All 30 validation cases pass (the six reaches match the hand values). The agent checked in a window that the details panel shows 50 and 75 ft for the steel beam but could not take a screenshot, so the look of the strip is not yet seen. Still to do: the user tries it.
+**Worked / user changed:** All 30 validation cases pass (the six reaches match the hand values). The agent checked in a window that the details panel shows 50 and 75 ft for the steel beam but could not take a screenshot, so the look of the strip is not yet seen. The user then tried it in the app and said it looks good.
+
+## 15. 2026-11-30
+**Prompt:** "Looks good" (after trying the safe-reach overlay in the app)
+
+**Agent did:** Recorded the user's check of the overlay in entry 14.
+
+**Worked / user changed:** The user checked the overlay in the app and was happy with it. No changes.
