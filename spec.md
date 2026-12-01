@@ -200,6 +200,8 @@ A load released off target with its bottom 40 ft above the ground: `t = sqrt(2 x
 - **Levels.** Three levels, each with its own loads, targets, building shape and time limit (data below). The title card has a level drop-down and the end screen offers "Next level" after a win. Each level keeps its own score and the end screen shows the total across levels won.
 - **Safe-reach overlay.** While a load is on the hook, the jib is shaded green up to the green reach, amber to the safe reach and red beyond, with a "Safe reach: N ft" label and a vertical marker on the load chart. Green reach is the largest table radius with capacity at least `W / 0.90`; safe reach is the largest with capacity at least `W`; 0 ft if none. Hand check (steel beam): green 50 ft, safe 75 ft.
 
+**Built (stage 4).** The strip sits above the jib and tips over with the crane, the label "Safe reach: N ft" sits above it, the load chart gets a dotted vertical line labeled with the safe reach, and the details panel lists the green and safe reach (a dash when nothing is on the hook). Validation test H checks the reach of six loads against the hand values (steel beam 50 / 75 ft, concrete bucket 100 / 100 ft, precast panel 125 / 125 ft, rebar bundle 150 / 150 ft, HVAC unit 50 / 75 ft, generator 75 / 100 ft), that green reach is never beyond safe reach, and that a load too heavy for every radius gives 0 ft.
+
 | Level | Building (radius, height) | Time limit | Loads (weight lb, start radius ft, target radius ft, target height ft) |
 |---|---|---|---|
 | 1 | 70 to 135 ft, 80 ft tall | 180 s | Rebar bundle 3,000 (22, 80, 40); Concrete bucket 8,000 (31, 100, 60); Steel beam 12,000 (58, 75, 80); Precast panel 6,000 (41, 125, 40) |
@@ -229,7 +231,7 @@ Build one stage at a time, run the validation cases, and commit before the next.
 After every stage, rerun `validate.py` and report any change.
 
 ## Validation results
-Latest run: after the Levels feature (2026-11-30), with `python validate.py`, which tests the same `Game` class the app uses. Expected values are hand calculations from the load chart in Section 3 (tests A to D, hand values carried over from the web app spec; the Level 2 and 3 scores in G are the hand values from the Features section) or properties that need no hand value (E1, E2). Utilization is shown to 2 decimals, as in the app's details panel.
+Latest run: after the safe-reach overlay (2026-11-30), with `python validate.py`, which tests the same `Game` class the app uses. Expected values are hand calculations from the load chart in Section 3 (tests A to D, hand values carried over from the web app spec; the Level 2 and 3 scores in G and the reaches in H are the hand values from the Features section) or properties that need no hand value (E1, E2, and the green-never-beyond-safe check in H).
 
 | Test | Expected (source) | Actual | Pass? |
 |---|---|---|---|
@@ -255,8 +257,16 @@ Latest run: after the Levels feature (2026-11-30), with `python validate.py`, wh
 | G: Level 2 full run, 101 s left | 4 x 100 + 101 - 1 x 25 = 476 points (hand) | 476 points, 1 warnings, mode end | Pass |
 | G: Level 3 full run, 52 s left | 5 x 100 + 52 - 3 x 25 = 477 points (hand) | 477 points, 3 warnings, mode end | Pass |
 | G: total across levels won | Level 3 only: 477 points | 477 points (levels [3]) | Pass |
+| H: reach, Steel beam 12,000 lb | green 50 ft, safe 75 ft (hand) | green 50 ft, safe 75 ft | Pass |
+| H: reach, Concrete bucket 8,000 lb | green 100 ft, safe 100 ft (hand) | green 100 ft, safe 100 ft | Pass |
+| H: reach, Precast panel 6,000 lb | green 125 ft, safe 125 ft (hand) | green 125 ft, safe 125 ft | Pass |
+| H: reach, Rebar bundle 3,000 lb | green 150 ft, safe 150 ft (hand) | green 150 ft, safe 150 ft | Pass |
+| H: reach, HVAC unit (Level 3) 13,000 lb | green 50 ft, safe 75 ft (hand) | green 50 ft, safe 75 ft | Pass |
+| H: reach, Generator (Level 2) 9,000 lb | green 75 ft, safe 100 ft (hand) | green 75 ft, safe 100 ft | Pass |
+| H: green reach never beyond safe reach | green <= safe for every load from 500 to 20,000 lb | holds | Pass |
+| H: load too heavy for every radius | 0 ft, 0 ft (spec: 0 if none qualifies) | 0 ft, 0 ft | Pass |
 
-22 of 22 cases pass. The same 16 cases (A to E) also passed on the stage 2 build before Levels was added.
+30 of 30 cases pass. The 16 cases in A to E also passed on the stage 2 build, and the 22 cases through G passed after Levels.
 
 **Confirmed by the user in the app (2026-11-30):** test B1. With the steel beam on the hook and the trolley set to 74 ft, the user checked the details panel and the warning banner, and the result matched the hand value (92.3%, warning, no tip). The user ran this themselves; the agent did not.
 
